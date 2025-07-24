@@ -1,0 +1,117 @@
+"use client";
+
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Progress } from "@/components/ui/progress";
+import React, { useState, useEffect } from "react";
+import FormContainer from "./_components/FormContainer";
+import QuestionList from "./_components/QuestionList";
+import { toast } from "sonner";
+import InterviewLink from "./_components/InterviewLink";
+
+function CreateInterview() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [interviewId,setInterviewId]=useState();
+  
+  const [formData, setFormData] = useState({
+    jobPosition: "",
+    jobDescription: "",
+    duration: "",
+    type: [],
+  });
+
+  const onHandleInputChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const onGoToNext = () => {
+    const { jobPosition, jobDescription, duration, type } = formData;
+
+    if (!jobPosition || !jobDescription || !duration || type.length === 0) {
+      toast("Please enter all details");
+      return;
+    }
+
+    setStep(step + 1);
+  };
+
+  useEffect(() => {
+    console.log("FormData updated:", formData);
+  }, [formData]);
+
+  const onCreateLink=(interview_id)=>{
+        setInterviewId(interview_id);
+        setStep(step+1);
+  }
+  
+  
+  
+  
+  return (
+    <div className="min-h-screen w-full bg-purple-50">
+      <div className="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <div className="w-full max-w-7xl mx-auto">
+          {/* Progress - Only show for steps 1 and 2 */}
+          {step !== 3 && (
+            <>
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 lg:p-8 shadow-xl border border-gray-200 mb-6 lg:mb-8">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+                <div
+                  onClick={() => router.back()}
+                  className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300 shadow-lg"
+                >
+                  <ArrowLeft className="h-6 w-6 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">Create New Interview</h1>
+                  <p className="text-gray-600 mt-1 text-sm sm:text-base">Set up your AI-powered interview in 3 simple steps</p>
+                </div>
+              </div>
+
+              {/* Enhanced Progress Bar */}
+              <div className="relative">
+                <div className="flex justify-between text-xs sm:text-sm text-gray-600 mb-3">
+                  <span className={`${step >= 1 ? "text-purple-600 font-medium" : ""} text-center flex-1`}>
+                    <span className="hidden sm:inline">Interview </span>Details
+                  </span>
+                  <span className={`${step >= 2 ? "text-purple-600 font-medium" : ""} text-center flex-1`}>
+                    <span className="hidden sm:inline">Generate </span>Questions
+                  </span>
+                  <span className={`${step >= 3 ? "text-purple-600 font-medium" : ""} text-center flex-1`}>
+                    <span className="hidden sm:inline">Share </span>Interview
+                  </span>
+                </div>
+                <Progress
+                  value={step * 33.33}
+                  className="h-2 sm:h-3 bg-purple-100 rounded-full"
+                  style={{ '--progress-bar-color': '#8b5cf6' }}
+                />
+              </div>
+            </div>
+            </>
+          )}
+
+          {/* Content Section */}
+          <div className="transition-all duration-500 ease-in-out">
+            {step === 1 ? (
+              <FormContainer
+                onHandleInputChange={onHandleInputChange}
+                GoToNext={onGoToNext}
+              />
+            ) : step === 2 && formData.jobPosition && formData.jobDescription ? (
+              <QuestionList formData={formData} onCreateLink={(interview_id)=>onCreateLink(interview_id)} />
+            ) : step === 3 ? (
+              <InterviewLink interview_id={interviewId} formData={formData} />
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CreateInterview;

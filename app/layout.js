@@ -1,0 +1,71 @@
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import Provider from "../app/provider"; // adjust this path if needed
+import { Toaster } from "sonner";
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata = {
+  title: "VoiceMentorAI - AI-Powered Interview Coaching",
+  description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
+  keywords: "AI interview coaching, interview practice, voice coaching, job interview preparation, AI feedback, interview skills",
+  authors: [{ name: "VoiceMentorAI Team" }],
+  creator: "VoiceMentorAI",
+  publisher: "VoiceMentorAI",
+  robots: "index, follow",
+  openGraph: {
+    title: "VoiceMentorAI - AI-Powered Interview Coaching",
+    description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
+    type: "website",
+    locale: "en_US",
+    siteName: "VoiceMentorAI",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VoiceMentorAI - AI-Powered Interview Coaching",
+    description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
+  },
+  icons: {
+    icon: [
+      {
+        url: '/favicon.svg',
+        type: 'image/svg+xml',
+      },
+    ],
+    shortcut: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="shortcut icon" href="/favicon.svg" />
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased full-viewport bg-white`}>
+        <Provider>
+          <div className="full-viewport bg-white">
+            {children}
+          </div>
+          <Toaster/>
+        </Provider>
+      </body>
+    </html>
+  );
+}
