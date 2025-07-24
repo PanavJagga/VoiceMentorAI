@@ -22,22 +22,22 @@ function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4">Product</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/#features" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/#features" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Features
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/#pricing" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/#testimonials" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/#testimonials" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Testimonials
                 </Link>
               </li>
               <li>
-                <Link href="/#faq" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/#faq" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   FAQ
                 </Link>
               </li>
@@ -49,12 +49,12 @@ function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4">Company</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/about" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/about" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/contact" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Contact
                 </Link>
               </li>
@@ -66,12 +66,12 @@ function Footer() {
             <h3 className="font-semibold text-gray-900 mb-4">Legal</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/terms" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/terms" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-gray-600 hover:text-purple-600 transition-colors text-sm">
+                <Link href="/privacy" className="text-gray-600 hover:text-purple-600 transition-colors text-sm cursor-pointer">
                   Privacy Policy
                 </Link>
               </li>
@@ -87,29 +87,29 @@ function Footer() {
           
           {/* Social Links */}
           <div className="flex items-center space-x-4">
-            <a 
-              href="https://github.com" 
-              target="_blank" 
+            <a
+              href="https://github.com"
+              target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
               aria-label="GitHub"
             >
               <Github className="h-5 w-5" />
             </a>
-            <a 
-              href="https://twitter.com" 
-              target="_blank" 
+            <a
+              href="https://twitter.com"
+              target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
               aria-label="Twitter"
             >
               <Twitter className="h-5 w-5" />
             </a>
-            <a 
-              href="https://linkedin.com" 
-              target="_blank" 
+            <a
+              href="https://linkedin.com"
+              target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
               aria-label="LinkedIn"
             >
               <Linkedin className="h-5 w-5" />

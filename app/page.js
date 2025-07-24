@@ -156,28 +156,28 @@ export default function VoiceMentorAI() {
           <a
             href="#features"
             onClick={handleScrollToFeatures}
-            className="text-gray-700 hover:text-primary transition font-medium"
+            className="text-gray-700 hover:text-primary transition font-medium cursor-pointer"
           >
             Features
           </a>
           <a
             href="#pricing"
             onClick={handleScrollToPricing}
-            className="text-gray-700 hover:text-primary transition font-medium"
+            className="text-gray-700 hover:text-primary transition font-medium cursor-pointer"
           >
             Pricing
           </a>
           <a
             href="#testimonials"
             onClick={handleScrollToTestimonials}
-            className="text-gray-700 hover:text-primary transition font-medium"
+            className="text-gray-700 hover:text-primary transition font-medium cursor-pointer"
           >
             Testimonials
           </a>
           <a
             href="#faq"
             onClick={handleScrollToFAQ}
-            className="text-gray-700 hover:text-primary transition font-medium"
+            className="text-gray-700 hover:text-primary transition font-medium cursor-pointer"
           >
             FAQ
           </a>
@@ -529,7 +529,7 @@ export default function VoiceMentorAI() {
         <div className="flex items-center justify-center gap-3 md:gap-6 w-full max-w-5xl mx-auto px-4">
           <button
             onClick={handlePrev}
-            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0"
+            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer"
           >
             &#8592;
           </button>
@@ -569,7 +569,7 @@ export default function VoiceMentorAI() {
           </div>
           <button
             onClick={handleNext}
-            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0"
+            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer"
           >
             &#8594;
           </button>
@@ -595,7 +595,7 @@ export default function VoiceMentorAI() {
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleFAQ(0)}
-                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200"
+                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 <span className="font-medium text-gray-900 text-sm md:text-base pr-4">Who is VoiceMentorAI for?</span>
                 <svg
@@ -618,7 +618,7 @@ export default function VoiceMentorAI() {
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleFAQ(1)}
-                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200"
+                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 <span className="font-medium text-gray-900 text-sm md:text-base pr-4">How does the AI analysis work?</span>
                 <svg
@@ -641,7 +641,7 @@ export default function VoiceMentorAI() {
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleFAQ(2)}
-                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200"
+                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 <span className="font-medium text-gray-900 text-sm md:text-base pr-4">What's the difference between the Free and Premium plans?</span>
                 <svg
@@ -664,7 +664,7 @@ export default function VoiceMentorAI() {
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleFAQ(3)}
-                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200"
+                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 <span className="font-medium text-gray-900 text-sm md:text-base pr-4">Can I use my own list of questions?</span>
                 <svg
@@ -687,7 +687,7 @@ export default function VoiceMentorAI() {
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
                 onClick={() => toggleFAQ(4)}
-                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200"
+                className="w-full px-4 md:px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 <span className="font-medium text-gray-900 text-sm md:text-base pr-4">Is my data secure?</span>
                 <svg
