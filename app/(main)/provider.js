@@ -1,5 +1,5 @@
 "use client";
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import WelcomeContainer from './dashboard/_components/WelcomeContainer';
@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { toast } from 'sonner';
 import { LogOut } from 'lucide-react';
 
-function DashBoardProvider({ children }) {
+function DashBoardProviderContent({ children }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const step = searchParams.get('step');
@@ -81,6 +81,14 @@ function DashBoardProvider({ children }) {
       )}
       {children}
     </div>
+  );
+}
+
+function DashBoardProvider({ children }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <DashBoardProviderContent>{children}</DashBoardProviderContent>
+    </Suspense>
   );
 }
 
