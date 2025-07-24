@@ -3,13 +3,13 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Progress } from "@/components/ui/progress";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import FormContainer from "./_components/FormContainer";
 import QuestionList from "./_components/QuestionList";
 import { toast } from "sonner";
 import InterviewLink from "./_components/InterviewLink";
 
-function CreateInterview() {
+function CreateInterviewContent() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [interviewId,setInterviewId]=useState();
@@ -47,9 +47,6 @@ function CreateInterview() {
         setInterviewId(interview_id);
         setStep(step+1);
   }
-  
-  
-  
   
   return (
     <div className="min-h-screen w-full bg-purple-50">
@@ -114,4 +111,13 @@ function CreateInterview() {
   );
 }
 
+function CreateInterview() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <CreateInterviewContent />
+    </Suspense>
+  );
+}
+
 export default CreateInterview;
+
