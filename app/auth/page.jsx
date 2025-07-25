@@ -24,11 +24,17 @@ function Login() {
     });
 
     // Also check immediately in case already logged in
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(({ data: { user }, error }) => {
+      if (error) {
+        console.log('Auth check error (can be ignored):', error.message);
+        return;
+      }
       if (user) {
         // Don't show toast for already logged in users, just redirect
         router.push('/dashboard');
       }
+    }).catch((error) => {
+      console.log('Auth check failed (can be ignored):', error.message);
     });
 
     return () => {
@@ -39,7 +45,10 @@ function Login() {
   const signInWithGoogle = async () => {
     setIsLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google'
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
     });
     if (error) {
       console.error('Error:', error.message);

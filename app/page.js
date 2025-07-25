@@ -21,8 +21,25 @@ export default function VoiceMentorAI() {
   const [openFAQ, setOpenFAQ] = useState(null);
   const faqRef = useRef(null);
 
-  // Auto-redirect logged-in users to dashboard (only from auth, not intentional navigation)
+  // Handle OAuth callback and auto-redirect logged-in users to dashboard
   useEffect(() => {
+    // Check if this is an OAuth callback (has tokens in URL hash)
+    const hasAuthTokens = window.location.hash.includes('access_token');
+
+    if (hasAuthTokens) {
+      // Redirect to the callback page to handle the tokens properly
+      router.push('/auth/callback' + window.location.hash);
+      return;
+    }
+
+    // Check if user just logged out by looking for logout success message in sessionStorage
+    const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+    if (justLoggedOut) {
+      // Clear the flag and don't redirect
+      sessionStorage.removeItem('justLoggedOut');
+      return;
+    }
+
     if (user && (user.picture || user.email)) {
       // Check if user came from auth page or callback
       const referrer = document.referrer;
@@ -186,14 +203,20 @@ export default function VoiceMentorAI() {
           {user && (user.picture || user.email) ? (
             <button
               onClick={async () => {
+                console.log('Landing page logout clicked');
                 try {
                   // Sign out from Supabase
+                  console.log('Calling supabase.auth.signOut()');
                   const { error } = await supabase.auth.signOut();
                   if (error) {
                     console.error('Logout error:', error);
                     toast.error('Failed to log out. Please try again.');
                     return;
                   }
+                  console.log('Supabase signOut successful');
+
+                  // Set flag to prevent auto-redirect to dashboard
+                  sessionStorage.setItem('justLoggedOut', 'true');
 
                   // Clear user state
                   setUser && setUser(null);
@@ -201,13 +224,8 @@ export default function VoiceMentorAI() {
                   // Show success message
                   toast.success('Logged out successfully!');
 
-                  // Redirect to home page
-                  router.push('/');
-
                   // Force page reload to clear any cached data
-                  setTimeout(() => {
-                    window.location.reload();
-                  }, 100);
+                  window.location.reload();
                 } catch (error) {
                   console.error('Unexpected logout error:', error);
                   toast.error('Failed to log out. Please try again.');

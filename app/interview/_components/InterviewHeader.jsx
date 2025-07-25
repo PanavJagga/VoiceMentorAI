@@ -20,18 +20,14 @@ function InterviewHeader() {
                 return;
             }
 
-
+            // Set flag to prevent auto-redirect to dashboard
+            sessionStorage.setItem('justLoggedOut', 'true');
 
             // Show success message
             toast.success('Logged out successfully!');
 
-            // Redirect to home page
-            router.push('/');
-
-            // Force page reload to clear any cached data
-            setTimeout(() => {
-                window.location.reload();
-            }, 100);
+            // Force redirect to home page using window.location
+            window.location.href = '/';
 
         } catch (error) {
             console.error('Unexpected logout error:', error);
@@ -48,7 +44,7 @@ function InterviewHeader() {
                 {user && (
                     <button
                         onClick={handleLogout}
-                        className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium"
+                        className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium cursor-pointer"
                     >
                         <LogOut className="h-4 w-4" />
                         Logout

@@ -1,5 +1,5 @@
 "use client";
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import WelcomeContainer from './dashboard/_components/WelcomeContainer';
@@ -20,28 +20,36 @@ function DashBoardProviderContent({ children }) {
   const shouldShowWelcome = !(isCreateInterviewPage && step === '3');
   const isStep3 = isCreateInterviewPage && step === '3';
 
+  // Redirect to landing page if user is not authenticated
+  useEffect(() => {
+    // Check if user just logged out
+    const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+    if (justLoggedOut || !user) {
+      router.push('/');
+    }
+  }, [user, router]);
+
   const handleLogout = async () => {
+    console.log('Dashboard logout clicked');
     try {
       // Sign out from Supabase
+      console.log('Calling supabase.auth.signOut()');
       const { error } = await supabase.auth.signOut();
       if (error) {
         console.error('Logout error:', error);
         toast.error('Failed to log out. Please try again.');
         return;
       }
+      console.log('Supabase signOut successful');
 
-
+      // Set flag to prevent auto-redirect to dashboard
+      sessionStorage.setItem('justLoggedOut', 'true');
 
       // Show success message
       toast.success('Logged out successfully!');
 
-      // Redirect to home page
-      router.push('/');
-
-      // Force page reload to clear any cached data
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
+      // Force redirect to home page using window.location
+      window.location.href = '/';
 
     } catch (error) {
       console.error('Unexpected logout error:', error);

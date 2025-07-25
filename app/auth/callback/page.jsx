@@ -11,8 +11,19 @@ export default function AuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
+        console.log('Current URL:', window.location.href);
+        console.log('Hash:', window.location.hash);
+
+        // If we're on the landing page with tokens in hash, redirect to callback
+        if (window.location.pathname === '/' && window.location.hash.includes('access_token')) {
+          console.log('Redirecting from landing page to callback');
+          router.push('/auth/callback' + window.location.hash);
+          return;
+        }
+
+        // Handle the auth callback by exchanging the code for a session
         const { data, error } = await supabase.auth.getSession();
-        
+
         if (error) {
           console.error('Auth callback error:', error);
           toast.error('Authentication failed. Please try again.');
@@ -21,11 +32,46 @@ export default function AuthCallback() {
         }
 
         if (data.session) {
-          toast.success('Email verified successfully! Welcome to VoiceMentorAI!');
+          toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
           router.push('/dashboard');
-        } else {
-          router.push('/auth');
+          return;
         }
+
+        // If no session yet, check for URL hash parameters (OAuth callback)
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+
+        console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
+
+        if (accessToken && refreshToken) {
+          console.log('Setting session with tokens');
+          // Set the session using the tokens from the URL
+          const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          if (sessionError) {
+            console.error('Session error:', sessionError);
+            toast.error('Authentication failed. Please try again.');
+            router.push('/auth');
+            return;
+          }
+
+          if (sessionData.session) {
+            console.log('Session created successfully');
+            toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
+            // Clean the URL by removing the hash
+            window.history.replaceState({}, document.title, window.location.pathname);
+            router.push('/dashboard');
+            return;
+          }
+        }
+
+        // If we get here, no valid session was found
+        console.log('No valid session found, redirecting to auth');
+        router.push('/auth');
       } catch (error) {
         console.error('Unexpected error:', error);
         toast.error('Something went wrong. Please try again.');
@@ -33,7 +79,10 @@ export default function AuthCallback() {
       }
     };
 
-    handleAuthCallback();
+    // Add a small delay to ensure the page has loaded
+    const timer = setTimeout(handleAuthCallback, 100);
+
+    return () => clearTimeout(timer);
   }, [router]);
 
   return (

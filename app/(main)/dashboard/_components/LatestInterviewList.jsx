@@ -21,7 +21,14 @@ function LatestInterviewList() {
       .select('*')
       .eq('userEmail', user?.email);
 
-    console.log(Interviews);
+    console.log('User Interviews:', {
+      count: Interviews?.length || 0,
+      interviews: Interviews?.map(interview => ({
+        id: interview.id,
+        jobPosition: interview.jobPosition,
+        createdAt: interview.created_at
+      })) || []
+    });
     setInterviewList(Interviews);
   };
 
