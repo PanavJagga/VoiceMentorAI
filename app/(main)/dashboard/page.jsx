@@ -7,26 +7,26 @@ import CreditsDisplay from "./_components/CreditsDisplay";
 
 function DashBoard() {
   return (
-    <div className="w-full min-h-screen px-0 py-0 flex flex-col items-center">
-      <div className="w-full max-w-[1400px] py-10 px-2 sm:px-4 md:px-8">
+    <div className="w-full min-h-screen px-0 py-0 flex flex-col items-center pb-16 md:pb-0">
+      <div className="w-full max-w-[1400px] py-4 sm:py-6 md:py-8 px-4 sm:px-6 md:px-8">
         {/* Welcome Header */}
-        <div className="mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">
+        <div className="mb-6 sm:mb-8 md:mb-10 text-center sm:text-left">
+          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
             Welcome to Your Dashboard
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="text-sm sm:text-base md:text-lg text-gray-600">
             Create AI-powered interviews and track your progress
           </p>
         </div>
 
         {/* Credits Display */}
-        <div className="mb-12">
+        <div className="mb-6 sm:mb-8 md:mb-10">
           <CreditsDisplay />
         </div>
 
         {/* Create Options Section */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-6">Get Started</h2>
+        <div className="mb-6 sm:mb-8 md:mb-10">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-semibold text-gray-900 mb-4 sm:mb-5 md:mb-6 text-center sm:text-left">Get Started</h2>
           <CreateOptions />
         </div>
 

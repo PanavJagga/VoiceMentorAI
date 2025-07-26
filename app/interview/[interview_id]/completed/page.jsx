@@ -70,18 +70,33 @@ const CompletedInterview = () => {
         return;
       }
 
-      if (data) {
+      if (data && data.length > 0) {
+        console.log('Raw feedback data from DB:', data);
+
         const parsed = data.map(entry => {
           let parsedFeedback = entry.feedback;
-          if (parsedFeedback && typeof parsedFeedback.feedback === 'object') {
-             return {
-               reviewer: entry.userName || 'AI Recruiter',
-               ...parsedFeedback.feedback
-             };
+
+          // Handle different feedback data structures
+          if (parsedFeedback) {
+            // If feedback has a nested 'feedback' property (from AI response)
+            if (parsedFeedback.feedback && typeof parsedFeedback.feedback === 'object') {
+              return {
+                reviewer: entry.userName || 'AI Recruiter',
+                ...parsedFeedback.feedback
+              };
+            }
+            // If feedback is directly the feedback object
+            else if (parsedFeedback.rating && parsedFeedback.summary) {
+              return {
+                reviewer: entry.userName || 'AI Recruiter',
+                ...parsedFeedback
+              };
+            }
           }
           return null;
         }).filter(Boolean);
 
+        console.log('Parsed feedback:', parsed);
         setFeedbackList(parsed);
       }
 

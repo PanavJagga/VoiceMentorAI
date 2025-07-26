@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,11 +13,52 @@ import Footer from '@/components/Footer';
 function PremiumPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const { user } = useContext(UserDataContext);
+
+  // Check if Razorpay script is loaded
+  useEffect(() => {
+    const checkRazorpayLoaded = () => {
+      if (typeof window !== 'undefined' && window.Razorpay) {
+        setRazorpayLoaded(true);
+      } else {
+        // Retry after a short delay
+        setTimeout(checkRazorpayLoaded, 500);
+      }
+    };
+
+    checkRazorpayLoaded();
+
+    // Mobile-specific: Add touch event support
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    if (isMobile) {
+      // Prevent zoom on double tap for payment forms
+      let lastTouchEnd = 0;
+      const preventZoom = (e) => {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      };
+
+      document.addEventListener('touchend', preventZoom, { passive: false });
+
+      return () => {
+        document.removeEventListener('touchend', preventZoom);
+      };
+    }
+  }, []);
 
   const handleRazorpayPayment = async () => {
     if (!user?.email) {
       toast.error('Please login to upgrade to premium');
+      return;
+    }
+
+    // Check if Razorpay script is loaded
+    if (typeof window === 'undefined' || typeof window.Razorpay === 'undefined') {
+      toast.error('Payment system is loading. Please wait a moment and try again.');
       return;
     }
 
@@ -42,7 +83,10 @@ function PremiumPage() {
         throw new Error(orderData.error || 'Failed to create order');
       }
 
-      // Step 2: Initialize Razorpay checkout
+      // Step 2: Detect if user is on mobile
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+      // Step 3: Initialize Razorpay checkout with mobile optimization
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: orderData.amount,
@@ -51,7 +95,7 @@ function PremiumPage() {
         description: 'Premium Plan - Unlimited Interviews',
         order_id: orderData.orderId,
         handler: async function (response) {
-          // Step 3: Verify payment on server
+          // Step 4: Verify payment on server
           try {
             const verifyResponse = await fetch('/api/verify-payment', {
               method: 'POST',
@@ -82,6 +126,7 @@ function PremiumPage() {
         prefill: {
           name: user.name || '',
           email: user.email || '',
+          contact: user.phone || '',
         },
         theme: {
           color: '#8B5CF6',
@@ -89,12 +134,107 @@ function PremiumPage() {
         modal: {
           ondismiss: function() {
             setLoading(false);
+          },
+          // Mobile-specific modal settings
+          confirm_close: true,
+          escape: true,
+          animation: true,
+          backdrop_close: false,
+          // Mobile input handling
+          handleback: true,
+          // Ensure modal is responsive
+          responsive: true
+        },
+        // Mobile optimization settings
+        config: {
+          display: {
+            blocks: {
+              banks: {
+                name: 'Pay using UPI/Cards/NetBanking',
+                instruments: [
+                  {
+                    method: 'upi'
+                  },
+                  {
+                    method: 'card'
+                  },
+                  {
+                    method: 'netbanking'
+                  }
+                ]
+              }
+            },
+            sequence: ['block.banks'],
+            preferences: {
+              show_default_blocks: true
+            }
           }
-        }
+        },
+        // Mobile-specific settings for input handling
+        readonly: {
+          email: false,
+          contact: false,
+          name: false
+        },
+        // Retry settings for mobile networks
+        retry: {
+          enabled: true,
+          max_count: 3
+        },
+        // Mobile-specific timeout
+        timeout: 300,
+        // Remember customer for future payments
+        remember_customer: false
       };
 
+      // Check if Razorpay is loaded
+      if (typeof window.Razorpay === 'undefined') {
+        toast.error('Payment system not loaded. Please refresh and try again.');
+        setLoading(false);
+        return;
+      }
+
       const rzp = new window.Razorpay(options);
-      rzp.open();
+
+      // Add error handlers for mobile
+      rzp.on('payment.failed', function (response) {
+        console.error('Payment failed:', response.error);
+        toast.error(`Payment failed: ${response.error.description || 'Please try again'}`);
+        setLoading(false);
+      });
+
+      // Mobile-specific: Add network error handling
+      rzp.on('payment.error', function (response) {
+        console.error('Payment error:', response);
+        toast.error('Payment error occurred. Please check your connection and try again.');
+        setLoading(false);
+      });
+
+      // Mobile-specific: Ensure viewport is set correctly before opening
+      if (isMobile) {
+        // Temporarily disable zoom to prevent input issues
+        const viewport = document.querySelector('meta[name=viewport]');
+        const originalContent = viewport ? viewport.content : '';
+        if (viewport) {
+          viewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+        }
+
+        // Restore viewport after a delay
+        setTimeout(() => {
+          if (viewport) {
+            viewport.content = originalContent || 'width=device-width, initial-scale=1, viewportFit=cover';
+          }
+        }, 1000);
+      }
+
+      // Open payment modal
+      try {
+        rzp.open();
+      } catch (openError) {
+        console.error('Error opening Razorpay:', openError);
+        toast.error('Unable to open payment window. Please try again.');
+        setLoading(false);
+      }
 
     } catch (error) {
       console.error('Payment error:', error);
@@ -135,7 +275,7 @@ function PremiumPage() {
             <span className="text-2xl font-bold text-purple-600">VoiceMentorAI</span>
           </Link>
           <Link href="/dashboard">
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white">
               <ArrowLeft className="h-4 w-4" />
               Back to Dashboard
             </Button>
@@ -198,10 +338,10 @@ function PremiumPage() {
 
             <Button
               onClick={handleRazorpayPayment}
-              disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-base font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 mt-2"
+              disabled={loading || !razorpayLoaded}
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-base font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Processing...' : 'Upgrade Now with Razorpay'}
+              {loading ? 'Processing...' : !razorpayLoaded ? 'Loading Payment System...' : 'Upgrade Now with Razorpay'}
             </Button>
           </CardContent>
         </Card>

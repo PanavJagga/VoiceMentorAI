@@ -42,6 +42,9 @@ function DashBoardProviderContent({ children }) {
       }
       console.log('Supabase signOut successful');
 
+      // Clear session storage
+      sessionStorage.clear();
+
       // Set flag to prevent auto-redirect to dashboard
       sessionStorage.setItem('justLoggedOut', 'true');
 

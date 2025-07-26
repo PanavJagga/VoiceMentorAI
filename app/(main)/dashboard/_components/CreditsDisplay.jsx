@@ -37,16 +37,22 @@ function CreditsDisplay() {
             .select('id')
             .eq('userEmail', user.email);
 
-          if (!interviewError && interviews) {
-            const interviewCount = interviews.length;
+          if (!interviewError) {
+            const interviewCount = interviews ? interviews.length : 0;
             const remainingCredits = Math.max(0, 3 - interviewCount); // 3 is the free limit
             setUserCredits(remainingCredits);
+            console.log('Credits calculation:', { interviewCount, remainingCredits });
           }
         } catch (error) {
           console.error('Error fetching user credits:', error);
         } finally {
           setLoading(false);
         }
+      } else {
+        // No user, set defaults
+        setUserCredits(3);
+        setIsPremium(false);
+        setLoading(false);
       }
     };
 
@@ -105,30 +111,30 @@ function CreditsDisplay() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+    <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
       {isPremium ? (
         <>
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full p-3">
-                <Crown className="h-6 w-6 text-white" />
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <div className="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full p-2 sm:p-3 flex-shrink-0">
+                <Crown className="h-5 sm:h-6 w-5 sm:w-6 text-white" />
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">Premium Member</h3>
-                <p className="text-sm text-gray-600">Unlimited interviews available</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">Premium Member</h3>
+                <p className="text-xs sm:text-sm text-gray-600">Unlimited interviews available</p>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-2xl font-bold text-yellow-600">∞</div>
+            <div className="text-right flex-shrink-0 ml-2">
+              <div className="text-xl sm:text-2xl font-bold text-yellow-600">∞</div>
               <p className="text-xs text-gray-500">Unlimited</p>
             </div>
           </div>
 
           {/* Cancel Premium Section */}
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-200">
             {!showCancelConfirm ? (
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
                     Manage Subscription
                   </p>
@@ -139,17 +145,18 @@ function CreditsDisplay() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
+                  className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 w-full sm:w-auto"
                   onClick={() => setShowCancelConfirm(true)}
                 >
                   <X className="h-4 w-4 mr-2" />
-                  Cancel Premium
+                  <span className="hidden sm:inline">Cancel Premium</span>
+                  <span className="sm:hidden">Cancel</span>
                 </Button>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-amber-600">
-                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTriangle className="h-4 w-4 flex-shrink-0" />
                   <p className="text-sm font-medium">
                     Are you sure you want to cancel Premium?
                   </p>
@@ -157,18 +164,19 @@ function CreditsDisplay() {
                 <p className="text-xs text-gray-600">
                   You'll lose access to unlimited interviews and return to the free plan (3 interviews total).
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setShowCancelConfirm(false)}
                     disabled={cancelling}
+                    className="w-full sm:w-auto"
                   >
                     Keep Premium
                   </Button>
                   <Button
                     size="sm"
-                    className="bg-red-600 hover:bg-red-700 text-white"
+                    className="bg-red-600 hover:bg-red-700 text-white w-full sm:w-auto"
                     onClick={handleCancelPremium}
                     disabled={cancelling}
                   >
@@ -181,22 +189,22 @@ function CreditsDisplay() {
         </>
       ) : (
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-full p-3">
-              <CreditCard className="h-6 w-6 text-white" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-full p-2 sm:p-3 flex-shrink-0">
+              <CreditCard className="h-5 sm:h-6 w-5 sm:w-6 text-white" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900">Interview Credits</h3>
-              <p className="text-sm text-gray-600">
-                {userCredits > 0 
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">Interview Credits</h3>
+              <p className="text-xs sm:text-sm text-gray-600">
+                {userCredits > 0
                   ? `${userCredits} interview${userCredits === 1 ? '' : 's'} remaining`
                   : 'No credits remaining'
                 }
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <div className={`text-2xl font-bold ${userCredits > 0 ? 'text-blue-600' : 'text-red-500'}`}>
+          <div className="text-right flex-shrink-0 ml-2">
+            <div className={`text-xl sm:text-2xl font-bold ${userCredits > 0 ? 'text-blue-600' : 'text-red-500'}`}>
               {userCredits}
             </div>
             <p className="text-xs text-gray-500">Credits</p>
@@ -205,9 +213,9 @@ function CreditsDisplay() {
       )}
 
       {!isPremium && userCredits <= 1 && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-gray-900">
                 {userCredits === 0 ? 'Out of credits?' : 'Running low on credits?'}
               </p>
@@ -216,7 +224,7 @@ function CreditsDisplay() {
               </p>
             </div>
             <Link href="/premium">
-              <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
+              <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white w-full sm:w-auto">
                 <Crown className="h-4 w-4 mr-2" />
                 Upgrade
               </Button>

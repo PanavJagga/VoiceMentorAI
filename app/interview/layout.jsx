@@ -7,9 +7,9 @@ function InterviewLayout({children}) {
     const [interviewInfo, setInterviewInfo] = useState();
     return (
        <InterviewDataContext.Provider value={{interviewInfo,setInterviewInfo}}>
-       <div className='min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50' style={{ minHeight: '100vh', minHeight: '100dvh' }}>
+       <div className='min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pb-0 md:pb-0' style={{ minHeight: '100vh', minHeight: '100dvh' }}>
        <InterviewHeader/>
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pb-0 md:pb-0">
           {children}
         </div>
     </div>

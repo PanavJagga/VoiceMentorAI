@@ -124,10 +124,25 @@ export default function VoiceMentorAI() {
   const [animating, setAnimating] = useState(false);
   const [direction, setDirection] = useState(''); // 'left' or 'right'
 
-  const visibleTestimonials = [
-    testimonials[testimonialIndex],
-    testimonials[(testimonialIndex + 1) % testimonials.length],
-  ];
+  // Responsive testimonials display
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const visibleTestimonials = isMobile
+    ? [testimonials[testimonialIndex]]
+    : [
+        testimonials[testimonialIndex],
+        testimonials[(testimonialIndex + 1) % testimonials.length],
+      ];
 
   const handlePrev = () => {
     if (animating) return;
@@ -152,7 +167,7 @@ export default function VoiceMentorAI() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col" style={{ minHeight: '100vh', minHeight: '100dvh' }}>
+    <div className="min-h-screen bg-white flex flex-col pb-0 md:pb-0" style={{ minHeight: '100vh', minHeight: '100dvh' }}>
       {/* Top Navigation */}
       <nav
         className="w-full flex items-center justify-between px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 fixed top-0 left-0 bg-white z-50"
@@ -246,10 +261,16 @@ export default function VoiceMentorAI() {
               <Button
                 size="sm"
                 onClick={handleDashboardNavigation}
-                className="bg-[#8b5cf6] text-white hover:bg-[#7c3aed] text-xs sm:text-sm px-3 sm:px-4"
+                className="bg-[#8b5cf6] text-white hover:bg-[#7c3aed] text-xs px-3 sm:hidden"
               >
-                <span className="hidden sm:inline">Try for Free</span>
-                <span className="sm:hidden">Try Free</span>
+                Login
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleDashboardNavigation}
+                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white hidden sm:inline-flex"
+              >
+                Try for Free
               </Button>
             </>
           )}
@@ -263,7 +284,7 @@ export default function VoiceMentorAI() {
 
       {/* Hero Section */}
       <section id="hero" className="relative w-full overflow-hidden bg-white">
-        <div className="container relative z-10 flex min-h-[calc(100vh-64px)] flex-col items-center justify-start gap-6 md:gap-8 pt-20 md:pt-24 lg:pt-32 pb-12 md:pb-16 lg:pb-24 px-4 text-center">
+        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh]">
           {/* Pulsating mic icon */}
           <div className="relative flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-[#8b5cf6]/10 animate-pulse-glow">
             <Mic className="z-10 h-8 w-8 md:h-10 md:w-10 text-[#8b5cf6]" />
@@ -302,7 +323,7 @@ export default function VoiceMentorAI() {
       <section
         id="features"
         ref={featuresRef}
-        className="w-full min-h-screen flex flex-col justify-center bg-gray-50 px-4 md:px-8 py-16 md:py-24"
+        className="w-full bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-6xl mx-auto">
@@ -312,7 +333,7 @@ export default function VoiceMentorAI() {
           >
             Unlock Your Full Potential
           </h1>
-          <p className="text-center text-base sm:text-lg text-gray-600 mb-12 md:mb-16 max-w-2xl mx-auto px-4">
+          <p className="text-center text-base sm:text-lg text-gray-600 mb-8 sm:mb-12 md:mb-16 max-w-2xl mx-auto px-4">
             Explore the powerful features that make VoiceMentorAI the ultimate interview coach.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 px-4">
@@ -532,7 +553,7 @@ export default function VoiceMentorAI() {
       <section
         id="testimonials"
         ref={testimonialsRef}
-        className="w-full min-h-[60vh] flex flex-col justify-center items-center bg-gray-50 px-4 md:px-8 py-16 md:py-24"
+        className="w-full flex flex-col justify-center items-center bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <h2
@@ -544,42 +565,60 @@ export default function VoiceMentorAI() {
         <p className="text-center text-base sm:text-lg text-gray-600 mb-12 md:mb-16 max-w-2xl mx-auto px-4">
           See what our users are saying about VoiceMentorAI.
         </p>
-        <div className="flex items-center justify-center gap-3 md:gap-6 w-full max-w-5xl mx-auto px-4">
+        <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6 w-full max-w-5xl mx-auto px-4">
           <button
             onClick={handlePrev}
-            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer"
+            className="rounded-full border border-gray-200 bg-white w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 flex items-center justify-center text-base sm:text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer shadow-sm"
           >
             &#8592;
           </button>
           <div
-            className={`flex gap-4 md:gap-6 w-full max-w-3xl transition-transform duration-400 ease-in-out relative overflow-hidden ${
+            className={`flex w-full transition-all duration-500 ease-out relative overflow-hidden ${
+              isMobile ? 'max-w-sm' : 'max-w-4xl gap-6'
+            } ${
               animating
                 ? direction === 'right'
                   ? 'animate-slide-left'
                   : 'animate-slide-right'
                 : ''
             }`}
-            style={{ minHeight: 320 }}
+            style={{ minHeight: isMobile ? 240 : 280 }}
           >
             {visibleTestimonials.map((t, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 lg:p-8 flex flex-col w-full max-w-md shadow-sm min-w-0"
+                className={`bg-white rounded-xl border border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col ${
+                  isMobile
+                    ? 'p-6 w-full min-h-[220px]'
+                    : 'p-4 sm:p-6 md:p-8 w-full max-w-md min-w-0'
+                }`}
               >
-                <p className="text-sm sm:text-base md:text-lg text-gray-700 text-center mb-4 md:mb-6 italic leading-relaxed flex-grow">
+                <p className={`text-gray-700 text-center italic leading-relaxed flex-grow ${
+                  isMobile
+                    ? 'text-sm mb-6 px-2'
+                    : 'text-xs sm:text-sm md:text-base mb-3 sm:mb-4 md:mb-6'
+                }`}>
                   {t.text}
                 </p>
-                <div className="flex items-center gap-3 justify-center">
+                <div className={`flex items-center justify-center ${
+                  isMobile ? 'gap-4' : 'gap-2 sm:gap-3'
+                }`}>
                   <Image
                     src={t.avatar}
                     alt={t.name}
-                    width={40}
-                    height={40}
-                    className="rounded-full object-cover md:w-12 md:h-12"
+                    width={isMobile ? 48 : 32}
+                    height={isMobile ? 48 : 32}
+                    className={`rounded-full object-cover ${
+                      isMobile ? 'w-12 h-12' : 'sm:w-9 sm:h-9 md:w-12 md:h-12'
+                    }`}
                   />
                   <div className="text-center">
-                    <div className="font-semibold text-gray-900 text-sm md:text-base">{t.name}</div>
-                    <div className="text-gray-500 text-xs md:text-sm">{t.role}</div>
+                    <div className={`font-semibold text-gray-900 ${
+                      isMobile ? 'text-base' : 'text-xs sm:text-sm md:text-base'
+                    }`}>{t.name}</div>
+                    <div className={`text-gray-500 ${
+                      isMobile ? 'text-sm' : 'text-xs sm:text-xs md:text-sm'
+                    }`}>{t.role}</div>
                   </div>
                 </div>
               </div>
@@ -587,7 +626,7 @@ export default function VoiceMentorAI() {
           </div>
           <button
             onClick={handleNext}
-            className="rounded-full border border-gray-200 bg-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer"
+            className="rounded-full border border-gray-200 bg-white w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 flex items-center justify-center text-base sm:text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer shadow-sm"
           >
             &#8594;
           </button>
