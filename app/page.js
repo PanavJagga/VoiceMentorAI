@@ -4,6 +4,15 @@ import { ArrowRight, Mic, LogOut } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from './provider';
@@ -17,7 +26,6 @@ export default function VoiceMentorAI() {
   const featuresRef = useRef(null);
   const pricingRef = useRef(null);
   const testimonialsRef = useRef(null);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [openFAQ, setOpenFAQ] = useState(null);
   const faqRef = useRef(null);
 
@@ -101,70 +109,32 @@ export default function VoiceMentorAI() {
 
   const testimonials = [
     {
-      text: '"We use VoiceMentorAI to pre-screen candidates. It\'s saved us countless hours and helps us identify strong communicators early on. Highly recommend!"',
-      name: 'Maria G.',
-      role: 'HR Recruiter',
-      avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
+      name: "Maria G.",
+      role: "HR Recruiter",
+      quote: "We use VoiceMentorAI to pre-screen candidates. It's saved us countless hours and helps us identify strong communicators early on. Highly recommend!",
+      avatar: "MG",
+      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face",
+      imageHint: "woman professional"
     },
     {
-      text: '"VoiceMentorAI was a game-changer for my tech interviews. The AI feedback helped me sound so much more confident and professional. I landed my dream internship!"',
-      name: 'Sarah L.',
-      role: 'Software Engineering Student',
-      avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
+      name: "Sarah L.",
+      role: "Software Engineering Student",
+      quote: "VoiceMentorAI was a game-changer for my tech interviews. The AI feedback helped me sound so much more confident and professional. I landed my dream internship!",
+      avatar: "SL",
+      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=150&h=150&fit=crop&crop=face",
+      imageHint: "student portrait"
     },
     {
-      text: '"As someone switching careers, I was nervous about interviews. This tool gave me the practice I needed. The session playback feature is fantastic for self-review."',
-      name: 'David C.',
-      role: 'Marketing Manager',
-      avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
+      name: "David C.",
+      role: "Marketing Manager",
+      quote: "As someone switching careers, I was nervous about interviews. This tool gave me the practice I needed. The session playback feature is fantastic for self-review.",
+      avatar: "DC",
+      image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop&crop=face",
+      imageHint: "man professional"
     },
   ];
 
-  // Animation state
-  const [animating, setAnimating] = useState(false);
-  const [direction, setDirection] = useState(''); // 'left' or 'right'
-
-  // Responsive testimonials display
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
-    };
-
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  const visibleTestimonials = isMobile
-    ? [testimonials[testimonialIndex]]
-    : [
-        testimonials[testimonialIndex],
-        testimonials[(testimonialIndex + 1) % testimonials.length],
-      ];
-
-  const handlePrev = () => {
-    if (animating) return;
-    setDirection('left');
-    setAnimating(true);
-    setTimeout(() => {
-      setTestimonialIndex(
-        (prev) => (prev - 1 + testimonials.length) % testimonials.length,
-      );
-      setAnimating(false);
-    }, 400);
-  };
-
-  const handleNext = () => {
-    if (animating) return;
-    setDirection('right');
-    setAnimating(true);
-    setTimeout(() => {
-      setTestimonialIndex((prev) => (prev + 1) % testimonials.length);
-      setAnimating(false);
-    }, 400);
-  };
+  // We no longer need these states since we're using shadcn carousel
 
   return (
     <div className="min-h-screen bg-white flex flex-col pb-0 md:pb-0" style={{ minHeight: '100vh', minHeight: '100dvh' }}>
@@ -553,83 +523,64 @@ export default function VoiceMentorAI() {
       <section
         id="testimonials"
         ref={testimonialsRef}
-        className="w-full flex flex-col justify-center items-center bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
+        className="bg-gray-50 py-16 md:py-24"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
-        <h2
-          className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-4 text-gray-900 px-4"
-          style={{ letterSpacing: '-0.03em' }}
-        >
-          Trusted by Ambitious Professionals
-        </h2>
-        <p className="text-center text-base sm:text-lg text-gray-600 mb-12 md:mb-16 max-w-2xl mx-auto px-4">
-          See what our users are saying about VoiceMentorAI.
-        </p>
-        <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6 w-full max-w-5xl mx-auto px-4">
-          <button
-            onClick={handlePrev}
-            className="rounded-full border border-gray-200 bg-white w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 flex items-center justify-center text-base sm:text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer shadow-sm"
-          >
-            &#8592;
-          </button>
-          <div
-            className={`flex w-full transition-all duration-500 ease-out relative overflow-hidden ${
-              isMobile ? 'max-w-sm' : 'max-w-4xl gap-6'
-            } ${
-              animating
-                ? direction === 'right'
-                  ? 'animate-slide-left'
-                  : 'animate-slide-right'
-                : ''
-            }`}
-            style={{ minHeight: isMobile ? 240 : 280 }}
-          >
-            {visibleTestimonials.map((t, idx) => (
-              <div
-                key={idx}
-                className={`bg-white rounded-xl border border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col ${
-                  isMobile
-                    ? 'p-6 w-full min-h-[220px]'
-                    : 'p-4 sm:p-6 md:p-8 w-full max-w-md min-w-0'
-                }`}
-              >
-                <p className={`text-gray-700 text-center italic leading-relaxed flex-grow ${
-                  isMobile
-                    ? 'text-sm mb-6 px-2'
-                    : 'text-xs sm:text-sm md:text-base mb-3 sm:mb-4 md:mb-6'
-                }`}>
-                  {t.text}
-                </p>
-                <div className={`flex items-center justify-center ${
-                  isMobile ? 'gap-4' : 'gap-2 sm:gap-3'
-                }`}>
-                  <Image
-                    src={t.avatar}
-                    alt={t.name}
-                    width={isMobile ? 48 : 32}
-                    height={isMobile ? 48 : 32}
-                    className={`rounded-full object-cover ${
-                      isMobile ? 'w-12 h-12' : 'sm:w-9 sm:h-9 md:w-12 md:h-12'
-                    }`}
-                  />
-                  <div className="text-center">
-                    <div className={`font-semibold text-gray-900 ${
-                      isMobile ? 'text-base' : 'text-xs sm:text-sm md:text-base'
-                    }`}>{t.name}</div>
-                    <div className={`text-gray-500 ${
-                      isMobile ? 'text-sm' : 'text-xs sm:text-xs md:text-sm'
-                    }`}>{t.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
+        <div className="container mx-auto px-4 md:px-8">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-gray-900">
+              Trusted by Ambitious Professionals
+            </h2>
+            <p className="mt-4 text-lg text-gray-600">
+              See what our users are saying about VoiceMentorAI.
+            </p>
           </div>
-          <button
-            onClick={handleNext}
-            className="rounded-full border border-gray-200 bg-white w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 flex items-center justify-center text-base sm:text-lg md:text-xl hover:bg-gray-50 transition flex-shrink-0 cursor-pointer shadow-sm"
+          <Carousel
+            opts={{
+              align: "start",
+              loop: true,
+            }}
+            className="mx-auto w-full max-w-4xl"
           >
-            &#8594;
-          </button>
+            <CarouselContent>
+              {testimonials.map((testimonial, index) => (
+                <CarouselItem key={index} className="md:basis-1/2">
+                  <div className="p-1">
+                    <Card>
+                      <CardContent className="flex flex-col items-center p-6 text-center">
+                        <p className="mb-4 text-lg italic text-gray-700">
+                          "{testimonial.quote}"
+                        </p>
+                        <div className="mt-4 flex items-center">
+                          <Avatar className="w-12 h-12">
+                            <AvatarImage
+                              src={testimonial.image}
+                              alt={testimonial.name}
+                              data-ai-hint={testimonial.imageHint}
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                              }}
+                            />
+                            <AvatarFallback className="bg-gradient-to-br from-purple-500 to-blue-600 text-white font-semibold">
+                              {testimonial.avatar}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="ml-4 text-left">
+                            <p className="font-semibold text-gray-900">{testimonial.name}</p>
+                            <p className="text-sm text-gray-500">
+                              {testimonial.role}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
         </div>
       </section>
 
