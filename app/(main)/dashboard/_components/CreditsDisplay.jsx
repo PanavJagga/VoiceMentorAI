@@ -7,9 +7,11 @@ import { supabase } from '@/lib/supabaseClient';
 import { useUser } from '@/app/provider';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 function CreditsDisplay() {
   const { user } = useUser();
+  const pathname = usePathname();
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -57,6 +59,46 @@ function CreditsDisplay() {
     };
 
     fetchUserCredits();
+  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
+
+  // Also refresh when window gains focus (user comes back from another tab/page)
+  useEffect(() => {
+    const handleFocus = () => {
+      if (user?.email) {
+        const fetchUserCredits = async () => {
+          try {
+            // Get user's premium status
+            const { data: userData, error: userError } = await supabase
+              .from('Users')
+              .select('isPremium')
+              .eq('email', user.email)
+              .single();
+
+            if (userData) {
+              setIsPremium(userData.isPremium || false);
+            }
+
+            // Count user's interviews to calculate remaining credits
+            const { data: interviews, error: interviewError } = await supabase
+              .from('Interviews')
+              .select('id')
+              .eq('userEmail', user.email);
+
+            if (!interviewError) {
+              const interviewCount = interviews ? interviews.length : 0;
+              const remainingCredits = Math.max(0, 3 - interviewCount);
+              setUserCredits(remainingCredits);
+            }
+          } catch (error) {
+            console.error('Error refreshing user credits:', error);
+          }
+        };
+        fetchUserCredits();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [user]);
 
   const handleCancelPremium = async () => {

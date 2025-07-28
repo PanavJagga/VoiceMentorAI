@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
 import { useUser } from '@/app/provider';
 import { toast } from 'sonner';
+import { usePathname } from 'next/navigation';
 
 function CreateOptions() {
   const { user } = useUser();
+  const pathname = usePathname();
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -46,7 +48,7 @@ function CreateOptions() {
     };
 
     fetchUserCredits();
-  }, [user]);
+  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
 
   const handleCreateInterviewClick = (e) => {
     if (!isPremium && userCredits <= 0) {

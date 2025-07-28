@@ -123,7 +123,7 @@ const CompletedInterview = () => {
       <div className="flex flex-col items-center justify-center h-[60vh] text-center text-gray-600">
         <XCircle className="w-12 h-12 mb-2 text-red-500" />
         <p>Feedback not available for this interview.</p>
-        <Button onClick={() => router.push('/dashboard')} className="mt-4">Back to Dashboard</Button>
+        <Button onClick={() => router.push('/dashboard?refresh=' + Date.now())} className="mt-4 bg-purple-600 hover:bg-purple-700 text-white">Back to Dashboard</Button>
       </div>
     );
   }
@@ -188,7 +188,7 @@ const CompletedInterview = () => {
       ))}
 
       <div className="flex justify-center mt-8">
-        <Button onClick={() => router.push('/dashboard')}>
+        <Button onClick={() => router.push('/dashboard?refresh=' + Date.now())} className="bg-purple-600 hover:bg-purple-700 text-white">
           Back to Dashboard
         </Button>
       </div>

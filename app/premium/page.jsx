@@ -274,7 +274,7 @@ function PremiumPage() {
           <Link href="/" className="flex items-center gap-2">
             <span className="text-2xl font-bold text-purple-600">VoiceMentorAI</span>
           </Link>
-          <Link href="/dashboard">
+          <Link href="/dashboard?refresh=true">
             <Button className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white">
               <ArrowLeft className="h-4 w-4" />
               Back to Dashboard

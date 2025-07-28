@@ -5,29 +5,45 @@ import { Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from "@/lib/supabaseClient";
 import InterviewCard from "./InterviewCard";
-import { useUser } from '@/context/UserDetailContext'; // ✅ Add the correct import based on your setup
+import { useUser } from '@/app/provider';
+import { usePathname } from 'next/navigation';
 
 function LatestInterviewList() {
   const [interviewList, setInterviewList] = useState([]);
   const { user } = useUser();
+  const pathname = usePathname();
 
   useEffect(() => {
     user && GetInterviewList();
+  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
+
+  // Also refresh when window gains focus (user comes back from another tab/page)
+  useEffect(() => {
+    const handleFocus = () => {
+      if (user) {
+        GetInterviewList();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [user]);
 
   const GetInterviewList = async () => {
+    console.log('🔄 Fetching interview list for user:', user?.email);
     let { data: Interviews, error } = await supabase
       .from('Interviews')
       .select('*')
       .eq('userEmail', user?.email);
 
-    console.log('User Interviews:', {
+    console.log('📊 User Interviews:', {
       count: Interviews?.length || 0,
       interviews: Interviews?.map(interview => ({
         id: interview.id,
         jobPosition: interview.jobPosition,
         createdAt: interview.created_at
-      })) || []
+      })) || [],
+      error: error
     });
     setInterviewList(Interviews);
   };

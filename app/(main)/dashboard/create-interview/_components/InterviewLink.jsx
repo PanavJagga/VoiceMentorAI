@@ -109,7 +109,7 @@ function InterviewLink({interview_id,formData}) {
 
             {/* Navigation Buttons */}
             <div className='flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center w-full max-w-md'>
-                <Link href={'/dashboard'} className="flex-1">
+                <Link href={'/dashboard?refresh=' + Date.now()} className="flex-1">
                     <Button
                         variant={'outline'}
                         className="w-full flex items-center justify-center gap-2 lg:gap-3 p-3 lg:p-4 border-2 border-gray-300 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
