@@ -8,28 +8,50 @@ function Provider({ children }) {
   const [user, setUser] = useState();
 
   useEffect(() => {
-    CreateNewUser();
+    let mounted = true;
+
+    const initializeAuth = async () => {
+      // Check if user just logged out
+      const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+      if (justLoggedOut) {
+        sessionStorage.removeItem('justLoggedOut');
+        setUser(null);
+        return;
+      }
+
+      await CreateNewUser();
+    };
+
+    initializeAuth();
 
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        if (!mounted) return;
+
+        console.log('Auth state change:', event, !!session);
+
         if (event === 'SIGNED_OUT') {
-          // Clear user state when signed out
           setUser(null);
-        } else if (session?.user) {
-          // User signed in, fetch user data
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          await CreateNewUser();
+        } else if (event === 'TOKEN_REFRESHED' && session?.user) {
           await CreateNewUser();
         }
       }
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const CreateNewUser = async () => {
     try {
       const { data: { user }, error } = await supabase.auth.getUser();
       if (error) {
+        console.log('Auth error (can be ignored):', error.message);
         setUser(null);
         return;
       }

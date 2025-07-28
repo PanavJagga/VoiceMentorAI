@@ -11,13 +11,15 @@ export default function AuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        console.log('Current URL:', window.location.href);
-        console.log('Hash:', window.location.hash);
+        console.log('Auth callback - Current URL:', window.location.href);
+
+        // Clear any logout flags
+        sessionStorage.removeItem('justLoggedOut');
 
         // If we're on the landing page with tokens in hash, redirect to callback
         if (window.location.pathname === '/' && window.location.hash.includes('access_token')) {
           console.log('Redirecting from landing page to callback');
-          router.push('/auth/callback' + window.location.hash);
+          router.replace('/auth/callback' + window.location.hash);
           return;
         }
 
@@ -27,13 +29,16 @@ export default function AuthCallback() {
         if (error) {
           console.error('Auth callback error:', error);
           toast.error('Authentication failed. Please try again.');
-          router.push('/auth');
+          router.replace('/auth');
           return;
         }
 
         if (data.session) {
+          console.log('Session found, redirecting to dashboard');
           toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
-          router.push('/dashboard');
+          // Clean the URL and redirect
+          window.history.replaceState({}, document.title, '/auth/callback');
+          router.replace('/dashboard');
           return;
         }
 

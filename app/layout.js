@@ -13,30 +13,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "VoiceMentorAI - AI-Powered Interview Coaching",
-  description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
-  keywords: "AI interview coaching, interview practice, voice coaching, job interview preparation, AI feedback, interview skills",
+  title: "VoiceMentorAI",
+  description: "Master your interviews with AI-powered voice training. Get real-time feedback, practice with tailored questions, and land your dream job.",
+  keywords: "AI interview training, interview practice, voice training, job interview preparation, AI feedback, interview skills",
   authors: [{ name: "VoiceMentorAI Team" }],
   creator: "VoiceMentorAI",
   publisher: "VoiceMentorAI",
   robots: "index, follow",
   openGraph: {
-    title: "VoiceMentorAI - AI-Powered Interview Coaching",
-    description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
+    title: "VoiceMentorAI",
+    description: "Master your interviews with AI-powered voice training. Get real-time feedback, practice with tailored questions, and land your dream job.",
     type: "website",
     locale: "en_US",
     siteName: "VoiceMentorAI",
   },
   twitter: {
     card: "summary_large_image",
-    title: "VoiceMentorAI - AI-Powered Interview Coaching",
-    description: "Master your interviews with AI-powered voice coaching. Get real-time feedback, practice with tailored questions, and land your dream job.",
+    title: "VoiceMentorAI",
+    description: "Master your interviews with AI-powered voice training. Get real-time feedback, practice with tailored questions, and land your dream job.",
   },
   icons: {
     icon: [
       {
         url: '/favicon.svg',
         type: 'image/svg+xml',
+      },
+      {
+        url: '/favicon.ico',
+        sizes: '32x32',
       },
     ],
     shortcut: '/favicon.svg',
@@ -56,6 +60,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="shortcut icon" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
         <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
         <style dangerouslySetInnerHTML={{
           __html: `

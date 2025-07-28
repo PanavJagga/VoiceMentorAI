@@ -40,22 +40,28 @@ const CompletedInterview = () => {
   };
 
   useEffect(() => {
+    let mounted = true;
+
     const getFeedback = async () => {
+      if (!mounted) return;
+
       // Check if this is the test mock case
       if (interview_id === 'test-mock-id') {
         const mockFeedback = sessionStorage.getItem('mockFeedback');
         if (mockFeedback) {
           try {
             const parsedMockFeedback = JSON.parse(mockFeedback);
-            setFeedbackList([{
-              reviewer: 'AI Recruiter',
-              ...parsedMockFeedback.feedback
-            }]);
+            if (mounted) {
+              setFeedbackList([{
+                reviewer: 'AI Recruiter',
+                ...parsedMockFeedback.feedback
+              }]);
+            }
           } catch (error) {
             console.error('Error parsing mock feedback:', error);
           }
         }
-        setLoading(false);
+        if (mounted) setLoading(false);
         return;
       }
 
@@ -63,6 +69,8 @@ const CompletedInterview = () => {
         .from('interview-feedback')
         .select('userName, feedback')
         .eq('interview_id', interview_id);
+
+      if (!mounted) return;
 
       if (error) {
         console.error("Error fetching feedback from Supabase:", error);
@@ -97,16 +105,23 @@ const CompletedInterview = () => {
         }).filter(Boolean);
 
         console.log('Parsed feedback:', parsed);
-        setFeedbackList(parsed);
+        if (mounted) {
+          setFeedbackList(parsed);
+        }
       }
 
-      setLoading(false);
+      if (mounted) {
+        setLoading(false);
+      }
     };
 
     if (interview_id) {
         getFeedback();
     }
-    // `supabase` is a stable object, so it can be removed from the dependency array
+
+    return () => {
+      mounted = false;
+    };
   }, [interview_id]);
 
   if (loading) {
@@ -123,7 +138,10 @@ const CompletedInterview = () => {
       <div className="flex flex-col items-center justify-center h-[60vh] text-center text-gray-600">
         <XCircle className="w-12 h-12 mb-2 text-red-500" />
         <p>Feedback not available for this interview.</p>
-        <Button onClick={() => router.push('/dashboard?refresh=' + Date.now())} className="mt-4 bg-purple-600 hover:bg-purple-700 text-white">Back to Dashboard</Button>
+        <Button onClick={() => {
+          router.push('/dashboard');
+          window.location.reload();
+        }} className="mt-4 bg-purple-600 hover:bg-purple-700 text-white">Back to Dashboard</Button>
       </div>
     );
   }
@@ -188,7 +206,10 @@ const CompletedInterview = () => {
       ))}
 
       <div className="flex justify-center mt-8">
-        <Button onClick={() => router.push('/dashboard?refresh=' + Date.now())} className="bg-purple-600 hover:bg-purple-700 text-white">
+        <Button onClick={() => {
+          router.push('/dashboard');
+          window.location.reload();
+        }} className="bg-purple-600 hover:bg-purple-700 text-white">
           Back to Dashboard
         </Button>
       </div>

@@ -27,38 +27,42 @@ export default function VoiceMentorAI() {
   const pricingRef = useRef(null);
   const testimonialsRef = useRef(null);
   const [openFAQ, setOpenFAQ] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const faqRef = useRef(null);
 
   // Handle OAuth callback and auto-redirect logged-in users to dashboard
   useEffect(() => {
-    // Check if this is an OAuth callback (has tokens in URL hash)
-    const hasAuthTokens = window.location.hash.includes('access_token');
+    const handleAuth = async () => {
+      try {
+        // Check if this is an OAuth callback (has tokens in URL hash)
+        const hasAuthTokens = window.location.hash.includes('access_token');
 
-    if (hasAuthTokens) {
-      // Redirect to the callback page to handle the tokens properly
-      router.push('/auth/callback' + window.location.hash);
-      return;
-    }
+        if (hasAuthTokens) {
+          // Redirect to the callback page to handle the tokens properly
+          router.push('/auth/callback' + window.location.hash);
+          return;
+        }
 
-    // Check if user just logged out by looking for logout success message in sessionStorage
-    const justLoggedOut = sessionStorage.getItem('justLoggedOut');
-    if (justLoggedOut) {
-      // Clear the flag and don't redirect
-      sessionStorage.removeItem('justLoggedOut');
-      return;
-    }
+        // Check if user just logged out
+        const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+        if (justLoggedOut) {
+          sessionStorage.removeItem('justLoggedOut');
+          return;
+        }
 
-    if (user && (user.picture || user.email)) {
-      // Check if user came from auth page or callback
-      const referrer = document.referrer;
-      const isFromAuth = referrer.includes('/auth') || referrer.includes('/callback');
-      const hasAuthParams = window.location.search.includes('code=') || window.location.hash.includes('access_token');
-
-      // Only redirect if coming from auth flow, not intentional navigation
-      if (isFromAuth || hasAuthParams) {
-        router.push('/dashboard');
+        // If user is logged in and not just logged out, redirect to dashboard
+        if (user && user.email) {
+          console.log('User already logged in, redirecting to dashboard');
+          router.push('/dashboard');
+        }
+      } catch (error) {
+        console.log('Auth check failed:', error.message);
+      } finally {
+        setAuthLoading(false);
       }
-    }
+    };
+
+    handleAuth();
   }, [user, router]);
 
 
@@ -97,11 +101,17 @@ export default function VoiceMentorAI() {
 
   const handleDashboardNavigation = (e) => {
     e.preventDefault();
-    if (user && (user.picture || user.email)) {
+
+    // Clear any logout flags
+    sessionStorage.removeItem('justLoggedOut');
+
+    if (user && user.email) {
       // User is logged in, navigate to dashboard
+      console.log('User is logged in, navigating to dashboard');
       router.push('/dashboard');
     } else {
       // User is not logged in, redirect to login and show toast
+      console.log('User not logged in, redirecting to auth');
       toast.error('Please log in to access the dashboard');
       router.push('/auth');
     }
@@ -261,7 +271,7 @@ export default function VoiceMentorAI() {
           </div>
 
           <h1 className="max-w-5xl text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tighter text-gray-900 leading-tight">
-            Master Your Interviews with AI-Powered Voice Coaching
+            Master Your Interviews with AI-Powered Voice Training
           </h1>
           <p className="max-w-3xl text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed px-4">
             Get real-time feedback, practice with tailored questions, and land your dream job.

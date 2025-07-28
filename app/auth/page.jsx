@@ -16,26 +16,35 @@ function Login() {
   const [isSignUp, setIsSignUp] = useState(false);
 
   useEffect(() => {
+    // Clear any logout flags when visiting auth page
+    sessionStorage.removeItem('justLoggedOut');
+
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
+        console.log('User signed in, redirecting to dashboard');
         toast.success('Logged in successfully!');
-        router.push('/dashboard');
+        router.replace('/dashboard');
       }
     });
 
-    // Also check immediately in case already logged in
-    supabase.auth.getUser().then(({ data: { user }, error }) => {
-      if (error) {
-        console.log('Auth check error (can be ignored):', error.message);
-        return;
+    // Check if already logged in
+    const checkAuth = async () => {
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error) {
+          console.log('Auth check error (can be ignored):', error.message);
+          return;
+        }
+        if (user) {
+          console.log('User already logged in, redirecting to dashboard');
+          router.replace('/dashboard');
+        }
+      } catch (error) {
+        console.log('Auth check failed (can be ignored):', error.message);
       }
-      if (user) {
-        // Don't show toast for already logged in users, just redirect
-        router.push('/dashboard');
-      }
-    }).catch((error) => {
-      console.log('Auth check failed (can be ignored):', error.message);
-    });
+    };
+
+    checkAuth();
 
     return () => {
       listener?.subscription.unsubscribe();
