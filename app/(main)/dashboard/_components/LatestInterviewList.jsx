@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { supabase } from "@/lib/supabaseClient";
 import InterviewCard from "./InterviewCard";
 import { useUser } from '@/app/provider';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 function LatestInterviewList() {
   const [interviewList, setInterviewList] = useState([]);
   const { user } = useUser();
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     user && GetInterviewList();
@@ -64,7 +65,7 @@ function LatestInterviewList() {
           <Button
             className='bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white cursor-pointer px-8 py-3 text-base font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105'
             style={{ minWidth: 220 }}
-            onClick={() => window.location.href = '/dashboard/create-interview'}
+            onClick={() => router.push('/dashboard/create-interview')}
           >
             Create Your First Interview
           </Button>
