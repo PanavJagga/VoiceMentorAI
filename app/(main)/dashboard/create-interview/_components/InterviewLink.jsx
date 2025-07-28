@@ -7,7 +7,20 @@ import {Button} from "@/components/ui/button"
 import { toast } from "sonner";
 import Link from "next/link";
 function InterviewLink({interview_id,formData}) {
-    const url=process.env.NEXT_PUBLIC_HOST_URL+'/'+interview_id;
+    // Get the base URL - use environment variable if available, otherwise construct from window.location
+    const getBaseUrl = () => {
+        if (process.env.NEXT_PUBLIC_HOST_URL) {
+            return process.env.NEXT_PUBLIC_HOST_URL;
+        }
+        // Fallback for when environment variable is not set
+        if (typeof window !== 'undefined') {
+            return `${window.location.protocol}//${window.location.host}/interview`;
+        }
+        // Server-side fallback
+        return 'https://voicementorai.vercel.app/interview';
+    };
+
+    const url = `${getBaseUrl()}/${interview_id}`;
 
     const GetInterviewUrl=()=>{
         return url;
