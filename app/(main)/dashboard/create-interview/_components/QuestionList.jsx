@@ -10,12 +10,14 @@ import QuestionListContainer from './QuestionListContainer';
 import { supabase } from '@/lib/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@/app/provider';
+import { useUserData } from '@/context/UserDataContext';
 import Link from 'next/link';
 
 function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
+  const { triggerRefresh } = useUserData();
   const [saveLoading, setSaveLoading] = useState(false);
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
@@ -122,14 +124,25 @@ function QuestionList({ formData, onCreateLink }) {
         throw error;
       }
 
-      // Update credits display (no need to deduct from database, just recalculate)
+      // Success message - credits will be automatically recalculated by CreditsDisplay component
       if (!isPremium) {
-        const newCredits = userCredits - 1;
-        setUserCredits(newCredits);
-        toast.success(`Interview created! You have ${newCredits} credits remaining.`);
+        // Recalculate credits from database to ensure accuracy
+        const { data: interviews } = await supabase
+          .from('Interviews')
+          .select('id')
+          .eq('userEmail', user?.email);
+
+        const interviewCount = interviews ? interviews.length : 0;
+        const remainingCredits = Math.max(0, 3 - interviewCount);
+        setUserCredits(remainingCredits);
+
+        toast.success(`Interview created! You have ${remainingCredits} credits remaining.`);
       } else {
         toast.success('Interview created successfully!');
       }
+
+      // Trigger refresh of all credit displays across the app
+      triggerRefresh();
 
       onCreateLink(interview_id);
     } catch (error) {

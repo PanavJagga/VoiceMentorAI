@@ -3,11 +3,13 @@ import { Video, Plus, Mic, Crown, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
 import { useUser } from '@/app/provider';
+import { useUserData } from '@/context/UserDataContext';
 import { toast } from 'sonner';
 import { usePathname } from 'next/navigation';
 
 function CreateOptions() {
   const { user } = useUser();
+  const { refreshTrigger } = useUserData();
   const pathname = usePathname();
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
@@ -48,7 +50,7 @@ function CreateOptions() {
     };
 
     fetchUserCredits();
-  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
+  }, [user, pathname, refreshTrigger]); // Add refreshTrigger to dependencies
 
   const handleCreateInterviewClick = (e) => {
     if (!isPremium && userCredits <= 0) {

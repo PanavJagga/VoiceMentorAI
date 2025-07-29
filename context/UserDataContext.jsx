@@ -8,6 +8,7 @@ export const UserDataContext = createContext();
 export const UserDataProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
     // Get initial session
@@ -67,11 +68,17 @@ export const UserDataProvider = ({ children }) => {
     return { data, error };
   };
 
+  const triggerRefresh = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
+
   const value = {
     user,
     setUser,
     loading,
-    updateUser
+    updateUser,
+    refreshTrigger,
+    triggerRefresh
   };
 
   return (

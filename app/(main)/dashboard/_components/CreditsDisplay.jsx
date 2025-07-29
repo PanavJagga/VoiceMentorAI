@@ -8,9 +8,11 @@ import { useUser } from '@/app/provider';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useUserData } from '@/context/UserDataContext';
 
 function CreditsDisplay() {
   const { user } = useUser();
+  const { refreshTrigger } = useUserData();
   const pathname = usePathname();
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
@@ -59,7 +61,7 @@ function CreditsDisplay() {
     };
 
     fetchUserCredits();
-  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
+  }, [user, pathname, refreshTrigger]); // Add refreshTrigger to dependencies
 
   // Also refresh when window gains focus (user comes back from another tab/page)
   useEffect(() => {
