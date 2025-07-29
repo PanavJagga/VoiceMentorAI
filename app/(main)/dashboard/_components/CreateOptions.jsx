@@ -1,65 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Video, Plus, Mic, Crown, Lock } from 'lucide-react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient';
-import { useUser } from '@/app/provider';
-import { useUserData } from '@/context/UserDataContext';
+import { useCredits } from '@/hooks/useCredits';
 import { toast } from 'sonner';
-import { usePathname } from 'next/navigation';
 
 function CreateOptions() {
-  const { user } = useUser();
-  const { refreshTrigger } = useUserData();
-  const pathname = usePathname();
-  const [userCredits, setUserCredits] = useState(0);
-  const [isPremium, setIsPremium] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchUserCredits = async () => {
-      if (user?.email) {
-        try {
-          // Get user's premium status
-          const { data: userData, error: userError } = await supabase
-            .from('Users')
-            .select('isPremium')
-            .eq('email', user.email)
-            .single();
-
-          if (userData) {
-            setIsPremium(userData.isPremium || false);
-          }
-
-          // Count user's interviews to calculate remaining credits
-          const { data: interviews, error: interviewError } = await supabase
-            .from('Interviews')
-            .select('id')
-            .eq('userEmail', user.email);
-
-          if (!interviewError && interviews) {
-            const interviewCount = interviews.length;
-            const remainingCredits = Math.max(0, 3 - interviewCount); // 3 is the free limit
-            setUserCredits(remainingCredits);
-          }
-        } catch (error) {
-          console.error('Error fetching user credits:', error);
-        } finally {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchUserCredits();
-  }, [user, pathname, refreshTrigger]); // Add refreshTrigger to dependencies
+  const { userCredits, isPremium, canCreateInterview } = useCredits();
 
   const handleCreateInterviewClick = (e) => {
-    if (!isPremium && userCredits <= 0) {
+    if (!canCreateInterview) {
       e.preventDefault();
       toast.error('You have no credits remaining. Please upgrade to Premium for unlimited interviews.');
     }
   };
-
-  const canCreateInterview = isPremium || userCredits > 0;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full">

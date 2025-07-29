@@ -1,107 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { CreditCard, Crown, Plus, X, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabaseClient';
 import { useUser } from '@/app/provider';
+import { useCredits } from '@/hooks/useCredits';
 import { toast } from 'sonner';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useUserData } from '@/context/UserDataContext';
 
 function CreditsDisplay() {
   const { user } = useUser();
-  const { refreshTrigger } = useUserData();
-  const pathname = usePathname();
-  const [userCredits, setUserCredits] = useState(0);
-  const [isPremium, setIsPremium] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const { userCredits, isPremium, loading, refreshCredits } = useCredits();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
-  useEffect(() => {
-    const fetchUserCredits = async () => {
-      if (user?.email) {
-        try {
-          // Get user's premium status
-          const { data: userData, error: userError } = await supabase
-            .from('Users')
-            .select('isPremium')
-            .eq('email', user.email)
-            .single();
 
-          if (userData) {
-            setIsPremium(userData.isPremium || false);
-          }
-
-          // Count user's interviews to calculate remaining credits
-          const { data: interviews, error: interviewError } = await supabase
-            .from('Interviews')
-            .select('id')
-            .eq('userEmail', user.email);
-
-          if (!interviewError) {
-            const interviewCount = interviews ? interviews.length : 0;
-            const remainingCredits = Math.max(0, 3 - interviewCount); // 3 is the free limit
-            setUserCredits(remainingCredits);
-            console.log('Credits calculation:', { interviewCount, remainingCredits });
-          }
-        } catch (error) {
-          console.error('Error fetching user credits:', error);
-        } finally {
-          setLoading(false);
-        }
-      } else {
-        // No user, set defaults
-        setUserCredits(3);
-        setIsPremium(false);
-        setLoading(false);
-      }
-    };
-
-    fetchUserCredits();
-  }, [user, pathname, refreshTrigger]); // Add refreshTrigger to dependencies
-
-  // Also refresh when window gains focus (user comes back from another tab/page)
-  useEffect(() => {
-    const handleFocus = () => {
-      if (user?.email) {
-        const fetchUserCredits = async () => {
-          try {
-            // Get user's premium status
-            const { data: userData, error: userError } = await supabase
-              .from('Users')
-              .select('isPremium')
-              .eq('email', user.email)
-              .single();
-
-            if (userData) {
-              setIsPremium(userData.isPremium || false);
-            }
-
-            // Count user's interviews to calculate remaining credits
-            const { data: interviews, error: interviewError } = await supabase
-              .from('Interviews')
-              .select('id')
-              .eq('userEmail', user.email);
-
-            if (!interviewError) {
-              const interviewCount = interviews ? interviews.length : 0;
-              const remainingCredits = Math.max(0, 3 - interviewCount);
-              setUserCredits(remainingCredits);
-            }
-          } catch (error) {
-            console.error('Error refreshing user credits:', error);
-          }
-        };
-        fetchUserCredits();
-      }
-    };
-
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [user]);
 
   const handleCancelPremium = async () => {
     if (!user?.email) return;
@@ -120,21 +34,10 @@ function CreditsDisplay() {
         return;
       }
 
-      // Update local state
-      setIsPremium(false);
       setShowCancelConfirm(false);
 
-      // Recalculate credits for free tier
-      const { data: interviews } = await supabase
-        .from('Interviews')
-        .select('id')
-        .eq('userEmail', user.email);
-
-      if (interviews) {
-        const interviewCount = interviews.length;
-        const remainingCredits = Math.max(0, 3 - interviewCount);
-        setUserCredits(remainingCredits);
-      }
+      // Refresh credits to get updated state
+      refreshCredits();
 
       toast.success('Premium subscription cancelled successfully!');
     } catch (error) {

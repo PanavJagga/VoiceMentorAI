@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, Crown, ArrowLeft, CreditCard, Shield, Zap } from 'lucide-react';
 import Link from 'next/link';
-import { UserDataContext } from '@/context/UserDataContext';
+import { useUser } from '@/app/provider';
 import { toast } from 'sonner';
 import Footer from '@/components/Footer';
 
@@ -14,7 +14,7 @@ function PremiumPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
-  const { user } = useContext(UserDataContext);
+  const { user } = useUser();
 
   // Check if Razorpay script is loaded
   useEffect(() => {
@@ -274,7 +274,7 @@ function PremiumPage() {
           <Link href="/" className="flex items-center gap-2">
             <span className="text-2xl font-bold text-purple-600">VoiceMentorAI</span>
           </Link>
-          <Link href="/dashboard?refresh=true">
+          <Link href="/dashboard">
             <Button className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white">
               <ArrowLeft className="h-4 w-4" />
               Back to Dashboard

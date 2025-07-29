@@ -53,7 +53,7 @@ export default function VoiceMentorAI() {
         // If user is logged in and not just logged out, redirect to dashboard
         if (user && user.email) {
           console.log('User already logged in, redirecting to dashboard');
-          router.push('/dashboard?refresh=' + Date.now());
+          router.push('/dashboard');
         }
       } catch (error) {
         console.log('Auth check failed:', error.message);
@@ -108,7 +108,7 @@ export default function VoiceMentorAI() {
     if (user && user.email) {
       // User is logged in, navigate to dashboard
       console.log('User is logged in, navigating to dashboard');
-      router.push('/dashboard?refresh=' + Date.now());
+      router.push('/dashboard');
     } else {
       // User is not logged in, redirect to login and show toast
       console.log('User not logged in, redirecting to auth');

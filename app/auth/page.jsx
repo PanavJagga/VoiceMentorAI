@@ -56,7 +56,7 @@ function Login() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`
+        redirectTo: 'https://app.voicementor.ai/auth/callback'
       }
     });
     if (error) {
@@ -106,7 +106,7 @@ function Login() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`
+        emailRedirectTo: 'https://app.voicementor.ai/auth/callback'
       }
     });
 

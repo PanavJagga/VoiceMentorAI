@@ -11,18 +11,10 @@ function InterviewLink({interview_id,formData}) {
     const router = useRouter();
     const [countdown, setCountdown] = useState(5);
 
-    // Get the base URL - use environment variable if available, otherwise construct from window.location
+    // Get the base URL - always use the deployed domain
     const getBaseUrl = () => {
-        if (process.env.NEXT_PUBLIC_HOST_URL) {
-            // Environment variable already includes /interview path
-            return process.env.NEXT_PUBLIC_HOST_URL;
-        }
-        // Fallback for when environment variable is not set
-        if (typeof window !== 'undefined') {
-            return `${window.location.protocol}//${window.location.host}/interview`;
-        }
-        // Server-side fallback
-        return 'https://voicementorai.vercel.app/interview';
+        // Always use the production domain for interview links
+        return 'https://app.voicementor.ai/interview';
     };
 
     const url = `${getBaseUrl()}/${interview_id}`;
@@ -157,7 +149,7 @@ function InterviewLink({interview_id,formData}) {
                     <Mic className="h-4 w-4 mr-2" />
                     <span className="text-sm lg:text-base">Go to Interview</span>
                 </Button>
-                <Link href={'/dashboard?refresh=' + Date.now()} className="flex-1">
+                <Link href={'/dashboard'} className="flex-1">
                     <Button
                         variant={'outline'}
                         className="w-full flex items-center justify-center gap-2 lg:gap-3 p-3 lg:p-4 border-2 border-gray-300 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"

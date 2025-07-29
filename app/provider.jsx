@@ -2,10 +2,10 @@
 import { supabase } from '../lib/supabaseClient';
 import React, { useEffect, useState, useContext } from 'react';
 import { UserDetailContext } from '../context/UserDetailContext';
-import { UserDataContext } from '../context/UserDataContext';
 
 function Provider({ children }) {
   const [user, setUser] = useState();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -33,6 +33,7 @@ function Provider({ children }) {
 
         if (event === 'SIGNED_OUT') {
           setUser(null);
+          setLoading(false);
         } else if (event === 'SIGNED_IN' && session?.user) {
           await CreateNewUser();
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
@@ -53,10 +54,12 @@ function Provider({ children }) {
       if (error) {
         console.log('Auth error (can be ignored):', error.message);
         setUser(null);
+        setLoading(false);
         return;
       }
       if (!user?.email) {
         setUser(null);
+        setLoading(false);
         return;
       }
 
@@ -91,6 +94,7 @@ function Provider({ children }) {
         .single();
 
       setUser(newUser);
+      setLoading(false);
       return;
     }
 
@@ -106,16 +110,40 @@ function Provider({ children }) {
       hasInterviews: userData ? 'Will fetch separately' : 'New user'
     });
 
+    setLoading(false);
     } catch (error) {
       setUser(null);
+      setLoading(false);
     }
   };
 
+  const updateUser = async (updates) => {
+    if (!user?.email) return { data: null, error: 'No user email' };
+
+    const { data, error } = await supabase
+      .from('Users')
+      .update(updates)
+      .eq('email', user.email)
+      .select()
+      .single();
+
+    if (!error && data) {
+      setUser(data);
+    }
+
+    return { data, error };
+  };
+
+  const value = {
+    user,
+    setUser,
+    loading,
+    updateUser
+  };
+
   return (
-    <UserDetailContext.Provider value={{ user, setUser }}>
-      <UserDataContext.Provider value={{ user, setUser }}>
-        <div>{children}</div>
-      </UserDataContext.Provider>
+    <UserDetailContext.Provider value={value}>
+      <div>{children}</div>
     </UserDetailContext.Provider>
   );
 }

@@ -10,17 +10,15 @@ import QuestionListContainer from './QuestionListContainer';
 import { supabase } from '@/lib/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@/app/provider';
-import { useUserData } from '@/context/UserDataContext';
+import { useCredits } from '@/hooks/useCredits';
 import Link from 'next/link';
 
 function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { triggerRefresh } = useUserData();
+  const { userCredits, isPremium, refreshCredits, canCreateInterview } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
-  const [userCredits, setUserCredits] = useState(0);
-  const [isPremium, setIsPremium] = useState(false);
   const isMountedAndCalled = useRef(false);
   const isCreatingInterview = useRef(false);
 
@@ -50,41 +48,7 @@ function QuestionList({ formData, onCreateLink }) {
     }
   };
 
-  // Check user credits when component loads
-  useEffect(() => {
-    const checkUserCredits = async () => {
-      if (user?.email) {
-        try {
-          // Get user's premium status
-          const { data: userData, error: userError } = await supabase
-            .from('Users')
-            .select('isPremium')
-            .eq('email', user.email)
-            .single();
 
-          if (userData) {
-            setIsPremium(userData.isPremium || false);
-          }
-
-          // Count user's interviews to calculate remaining credits
-          const { data: interviews, error: interviewError } = await supabase
-            .from('Interviews')
-            .select('id')
-            .eq('userEmail', user.email);
-
-          if (!interviewError && interviews) {
-            const interviewCount = interviews.length;
-            const remainingCredits = Math.max(0, 3 - interviewCount); // 3 is the free limit
-            setUserCredits(remainingCredits);
-          }
-        } catch (error) {
-          console.error('Error fetching user credits:', error);
-        }
-      }
-    };
-
-    checkUserCredits();
-  }, [user]);
 
   useEffect(() => {
     if (
@@ -112,7 +76,7 @@ function QuestionList({ formData, onCreateLink }) {
     }
 
     // Check credits before creating interview
-    if (!isPremium && userCredits <= 0) {
+    if (!canCreateInterview) {
       toast.error('You have no credits remaining. Please upgrade to Premium for unlimited interviews.');
       return;
     }
@@ -143,25 +107,15 @@ function QuestionList({ formData, onCreateLink }) {
 
       console.log('✅ Interview created successfully:', data);
 
-      // Success message - credits will be automatically recalculated by CreditsDisplay component
+      // Refresh credits to get updated state
+      refreshCredits();
+
+      // Success message
       if (!isPremium) {
-        // Recalculate credits from database to ensure accuracy
-        const { data: interviews } = await supabase
-          .from('Interviews')
-          .select('id')
-          .eq('userEmail', user?.email);
-
-        const interviewCount = interviews ? interviews.length : 0;
-        const remainingCredits = Math.max(0, 3 - interviewCount);
-        setUserCredits(remainingCredits);
-
-        toast.success(`Interview created! You have ${remainingCredits} credits remaining.`);
+        toast.success(`Interview created! Credits will be updated shortly.`);
       } else {
         toast.success('Interview created successfully!');
       }
-
-      // Trigger refresh of all credit displays across the app
-      triggerRefresh();
 
       // Call the callback to proceed to next step
       onCreateLink(interview_id);

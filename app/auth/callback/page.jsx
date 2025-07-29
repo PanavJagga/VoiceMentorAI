@@ -38,7 +38,7 @@ export default function AuthCallback() {
           toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
           // Clean the URL and redirect
           window.history.replaceState({}, document.title, '/auth/callback');
-          router.replace('/dashboard?refresh=' + Date.now());
+          router.replace('/dashboard');
           return;
         }
 
@@ -69,7 +69,7 @@ export default function AuthCallback() {
             toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
             // Clean the URL by removing the hash
             window.history.replaceState({}, document.title, window.location.pathname);
-            router.push('/dashboard?refresh=' + Date.now());
+            router.push('/dashboard');
             return;
           }
         }
