@@ -32,6 +32,15 @@ function DashBoardProviderContent({ children }) {
       return;
     }
 
+    // Check if navigation was interrupted
+    const navigationInterrupted = sessionStorage.getItem('navigationInterrupted');
+    if (navigationInterrupted) {
+      sessionStorage.removeItem('navigationInterrupted');
+      // Force refresh user state
+      window.location.reload();
+      return;
+    }
+
     // Wait for user state to be determined
     if (user === undefined) {
       return; // Still loading
@@ -45,7 +54,7 @@ function DashBoardProviderContent({ children }) {
 
     // User is authenticated
     setIsLoading(false);
-  }, [user, router]);
+  }, [user, router, pathname]);
 
   // Show loading while determining auth state
   if (isLoading || user === undefined) {
@@ -60,37 +69,53 @@ function DashBoardProviderContent({ children }) {
   }
 
   const handleLogout = async () => {
-    console.log('Dashboard logout clicked');
     try {
       // Set flag first to prevent race conditions
       sessionStorage.setItem('justLoggedOut', 'true');
 
-      // Sign out from Supabase
-      console.log('Calling supabase.auth.signOut()');
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        console.error('Logout error:', error);
-        sessionStorage.removeItem('justLoggedOut');
-        toast.error('Failed to log out. Please try again.');
-        return;
-      }
-      console.log('Supabase signOut successful');
+      // Sign out from Supabase with retry mechanism
+      let retryCount = 0;
+      const maxRetries = 3;
 
-      // Clear all session/local storage except the logout flag
-      const logoutFlag = sessionStorage.getItem('justLoggedOut');
+      while (retryCount < maxRetries) {
+        try {
+          const { error } = await supabase.auth.signOut();
+          if (!error) break;
+
+          if (retryCount === maxRetries - 1) {
+            throw error;
+          }
+          retryCount++;
+          await new Promise(resolve => setTimeout(resolve, 500));
+        } catch (err) {
+          if (retryCount === maxRetries - 1) {
+            throw err;
+          }
+          retryCount++;
+        }
+      }
+
+      // Clear all session/local storage
       sessionStorage.clear();
       localStorage.clear();
-      sessionStorage.setItem('justLoggedOut', logoutFlag);
+      sessionStorage.setItem('justLoggedOut', 'true');
 
       // Show success message
       toast.success('Logged out successfully!');
 
-      // Force redirect to home page using window.location
+      // Force redirect to home page
       window.location.href = '/';
 
     } catch (error) {
-      console.error('Unexpected logout error:', error);
-      toast.error('An error occurred during logout.');
+      console.error('Logout error:', error);
+
+      // Force logout even if Supabase fails
+      sessionStorage.clear();
+      localStorage.clear();
+      sessionStorage.setItem('justLoggedOut', 'true');
+
+      toast.success('Logged out successfully!');
+      window.location.href = '/';
     }
   };
 

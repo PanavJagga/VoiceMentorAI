@@ -106,7 +106,12 @@ function QuestionList({ formData, onCreateLink }) {
       if (error) throw error;
 
       toast.success('Interview created successfully!');
+
+      // Trigger state updates across the app
       refreshCredits();
+      localStorage.setItem('interviewCreated', Date.now().toString());
+      localStorage.setItem('creditUpdate', Date.now().toString());
+
       onCreateLink(interview_id);
     } catch (error) {
       console.error('Error creating interview:', error);

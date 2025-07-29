@@ -16,6 +16,7 @@ function Provider({ children }) {
       if (justLoggedOut) {
         sessionStorage.removeItem('justLoggedOut');
         setUser(null);
+        setLoading(false);
         return;
       }
 
@@ -29,11 +30,12 @@ function Provider({ children }) {
       async (event, session) => {
         if (!mounted) return;
 
-        console.log('Auth state change:', event, !!session);
-
         if (event === 'SIGNED_OUT') {
           setUser(null);
           setLoading(false);
+          // Clear any cached data
+          sessionStorage.removeItem('userCredits');
+          sessionStorage.removeItem('interviewData');
         } else if (event === 'SIGNED_IN' && session?.user) {
           await CreateNewUser();
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
@@ -42,9 +44,30 @@ function Provider({ children }) {
       }
     );
 
+    // Handle browser navigation events
+    const handleBeforeUnload = () => {
+      // Clear any pending operations
+      sessionStorage.setItem('navigationInterrupted', 'true');
+    };
+
+    const handlePopState = () => {
+      // Handle back button navigation
+      if (mounted && user) {
+        // Refresh user state when navigating back
+        setTimeout(() => {
+          CreateNewUser();
+        }, 100);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
     };
   }, []);
 

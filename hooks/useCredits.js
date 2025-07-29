@@ -51,10 +51,38 @@ export const useCredits = () => {
 
   useEffect(() => {
     calculateCredits();
+  }, [user]);
+
+  // Handle navigation and state recovery
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'creditUpdate' && user) {
+        calculateCredits();
+        localStorage.removeItem('creditUpdate');
+      }
+    };
+
+    const handlePopState = () => {
+      if (user) {
+        setTimeout(() => {
+          calculateCredits();
+        }, 100);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, [user?.email]);
 
   const refreshCredits = () => {
     calculateCredits();
+    // Trigger storage event for other tabs/components
+    localStorage.setItem('creditUpdate', Date.now().toString());
   };
 
   return {

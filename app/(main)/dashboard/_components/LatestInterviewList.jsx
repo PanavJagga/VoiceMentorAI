@@ -20,7 +20,7 @@ function LatestInterviewList() {
     }
   }, [user, pathname]);
 
-  // Refresh when window gains focus
+  // Refresh when window gains focus or navigation occurs
   useEffect(() => {
     const handleFocus = () => {
       if (user) {
@@ -34,11 +34,32 @@ function LatestInterviewList() {
       }
     };
 
+    const handlePopState = () => {
+      // Handle back button navigation
+      if (user) {
+        setTimeout(() => {
+          GetInterviewList();
+        }, 100);
+      }
+    };
+
+    const handleStorageChange = (e) => {
+      // Handle storage changes (like credit updates)
+      if (e.key === 'interviewCreated' && user) {
+        GetInterviewList();
+        localStorage.removeItem('interviewCreated');
+      }
+    };
+
     window.addEventListener('focus', handleFocus);
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('storage', handleStorageChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [user]);
