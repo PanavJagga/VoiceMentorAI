@@ -20,38 +20,30 @@ export const useCredits = () => {
 
     try {
       setLoading(true);
-      
-      // Get user's premium status
-      const { data: userData, error: userError } = await supabase
-        .from('Users')
-        .select('isPremium')
-        .eq('email', user.email)
-        .single();
 
-      if (userData) {
-        setIsPremium(userData.isPremium || false);
-      }
+      // Get user's premium status and interview count in parallel
+      const [userResult, interviewResult] = await Promise.all([
+        supabase
+          .from('Users')
+          .select('isPremium')
+          .eq('email', user.email)
+          .single(),
+        supabase
+          .from('Interviews')
+          .select('id')
+          .eq('userEmail', user.email)
+      ]);
 
-      // Count user's interviews to calculate remaining credits
-      const { data: interviews, error: interviewError } = await supabase
-        .from('Interviews')
-        .select('id')
-        .eq('userEmail', user.email);
+      const isPremiumUser = userResult.data?.isPremium || false;
+      const interviewCount = interviewResult.data?.length || 0;
+      const remainingCredits = Math.max(0, 3 - interviewCount);
 
-      if (!interviewError) {
-        const interviewCount = interviews ? interviews.length : 0;
-        const remainingCredits = Math.max(0, 3 - interviewCount); // 3 is the free limit
-        setUserCredits(remainingCredits);
-        
-        console.log('Credits calculation:', { 
-          userEmail: user.email,
-          interviewCount, 
-          remainingCredits,
-          isPremium: userData?.isPremium || false
-        });
-      }
+      setIsPremium(isPremiumUser);
+      setUserCredits(remainingCredits);
     } catch (error) {
       console.error('Error calculating credits:', error);
+      setUserCredits(0);
+      setIsPremium(false);
     } finally {
       setLoading(false);
     }

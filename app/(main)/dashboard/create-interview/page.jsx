@@ -43,12 +43,9 @@ function CreateInterviewContent() {
     console.log("FormData updated:", formData);
   }, [formData]);
 
-  const onCreateLink=(interview_id)=>{
-        console.log('🎯 onCreateLink called with interview_id:', interview_id);
-        console.log('📊 Current step:', step);
-        setInterviewId(interview_id);
-        setStep(step+1);
-        console.log('✅ Step updated to:', step+1);
+  const onCreateLink = (interview_id) => {
+    setInterviewId(interview_id);
+    setStep(3);
   }
   
   return (

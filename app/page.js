@@ -30,39 +30,29 @@ export default function VoiceMentorAI() {
   const [authLoading, setAuthLoading] = useState(true);
   const faqRef = useRef(null);
 
-  // Handle OAuth callback and auto-redirect logged-in users to dashboard
+  // Handle OAuth callback and auto-redirect
   useEffect(() => {
-    const handleAuth = async () => {
-      try {
-        // Check if this is an OAuth callback (has tokens in URL hash)
-        const hasAuthTokens = window.location.hash.includes('access_token');
+    // Check if this is an OAuth callback
+    if (window.location.hash.includes('access_token')) {
+      router.push('/auth/callback' + window.location.hash);
+      return;
+    }
 
-        if (hasAuthTokens) {
-          // Redirect to the callback page to handle the tokens properly
-          router.push('/auth/callback' + window.location.hash);
-          return;
-        }
+    // Check if user just logged out
+    const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+    if (justLoggedOut) {
+      sessionStorage.removeItem('justLoggedOut');
+      setAuthLoading(false);
+      return;
+    }
 
-        // Check if user just logged out
-        const justLoggedOut = sessionStorage.getItem('justLoggedOut');
-        if (justLoggedOut) {
-          sessionStorage.removeItem('justLoggedOut');
-          return;
-        }
+    // Auto-redirect logged-in users
+    if (user?.email) {
+      router.push('/dashboard');
+      return;
+    }
 
-        // If user is logged in and not just logged out, redirect to dashboard
-        if (user && user.email) {
-          console.log('User already logged in, redirecting to dashboard');
-          router.push('/dashboard');
-        }
-      } catch (error) {
-        console.log('Auth check failed:', error.message);
-      } finally {
-        setAuthLoading(false);
-      }
-    };
-
-    handleAuth();
+    setAuthLoading(false);
   }, [user, router]);
 
 
@@ -102,16 +92,9 @@ export default function VoiceMentorAI() {
   const handleDashboardNavigation = (e) => {
     e.preventDefault();
 
-    // Clear any logout flags
-    sessionStorage.removeItem('justLoggedOut');
-
-    if (user && user.email) {
-      // User is logged in, navigate to dashboard
-      console.log('User is logged in, navigating to dashboard');
+    if (user?.email) {
       router.push('/dashboard');
     } else {
-      // User is not logged in, redirect to login and show toast
-      console.log('User not logged in, redirecting to auth');
       toast.error('Please log in to access the dashboard');
       router.push('/auth');
     }

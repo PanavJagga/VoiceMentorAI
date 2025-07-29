@@ -23,32 +23,28 @@ function DashBoardProviderContent({ children }) {
 
   // Redirect to landing page if user is not authenticated
   useEffect(() => {
-    const checkAuth = async () => {
-      // Check if user just logged out
-      const justLoggedOut = sessionStorage.getItem('justLoggedOut');
-      if (justLoggedOut) {
-        sessionStorage.removeItem('justLoggedOut');
-        setIsLoading(false);
-        router.push('/');
-        return;
-      }
-
-      // Wait a bit for user state to be determined
-      if (user === undefined) {
-        return; // Still loading
-      }
-
-      if (user === null) {
-        setIsLoading(false);
-        router.push('/');
-        return;
-      }
-
-      // User is authenticated
+    // Check if user just logged out
+    const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+    if (justLoggedOut) {
+      sessionStorage.removeItem('justLoggedOut');
       setIsLoading(false);
-    };
+      router.push('/');
+      return;
+    }
 
-    checkAuth();
+    // Wait for user state to be determined
+    if (user === undefined) {
+      return; // Still loading
+    }
+
+    if (user === null) {
+      setIsLoading(false);
+      router.push('/');
+      return;
+    }
+
+    // User is authenticated
+    setIsLoading(false);
   }, [user, router]);
 
   // Show loading while determining auth state

@@ -100,7 +100,10 @@ format: interviewQuestions=[
 export const FEEDBACK_PROMPT = `
 {{conversation}}
 
-Based on this interview conversation between the assistant and the user,provide a detailed and objective evaluation of the candidate's performance.
+You are an expert interview evaluator.
+
+Based on the above interview conversation between the assistant (interviewer) and the user (candidate), provide a detailed and objective evaluation of the candidate's performance.
+
 🎯 Your response should include:
 - Ratings out of 10 for each of the following categories:
   - Technical Skills: Assess the depth of technical knowledge, accuracy, and relevance of answers.
@@ -111,8 +114,11 @@ Based on this interview conversation between the assistant and the user,provide 
 📝 Also include:
 - A brief, 3-line summary highlighting the candidate's strengths and areas for improvement.
 - A one-line recommendation clearly stating whether the candidate is recommended for hire or not.
-- A short message to justify the recommendation in a constructive and professional tone. 
-Give the response in JSON format:  
+- A short message to justify the recommendation in a constructive and professional tone.
+
+💡 Be honest but encouraging. The feedback should help the candidate understand their performance and improve.
+
+Respond strictly in the following JSON format:
 
 {
   "feedback": {
@@ -123,10 +129,8 @@ Give the response in JSON format:
       "experience": 0-10
     },
     "summary": "<in 3 lines>",
-    "recommendation": "",
-    "recommendationMsg": ""
+    "recommendation": "<Recommended/Not Recommended>",
+    "recommendationMsg": "<One-line reasoning>"
   }
 }
 `.trim();
-
-

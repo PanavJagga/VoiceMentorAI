@@ -31,46 +31,56 @@ function Interview() {
       const { data, error } = await supabase
         .from("Interviews")
         .select("jobPosition, jobDescription, duration, type")
-        .eq("interview_id", interview_id);
+        .eq("interview_id", interview_id)
+        .single();
 
-      if (error || !data || data.length === 0) {
-        toast("❌ Invalid Interview Link");
+      if (error || !data) {
+        toast.error("Invalid interview link");
         setLoading(false);
         return;
       }
 
-      setInterviewData(data[0]);
+      setInterviewData(data);
     } catch (err) {
-      toast("❌ Failed to load interview");
+      console.error("Error fetching interview:", err);
+      toast.error("Failed to load interview");
     }
     setLoading(false);
   };
 
   const onJoinInterview = async () => {
-    setLoading(true);
-
-    const { data, error } = await supabase
-      .from("Interviews")
-      .select("*")
-      .eq("interview_id", interview_id);
-
-    const interview = data?.[0];
-
-    if (!interview || error) {
-      toast("❌ Interview not found");
-      setLoading(false);
+    if (!userName?.trim() || !userEmail?.trim()) {
+      toast.error("Please enter your name and email");
       return;
     }
 
-    // ✅ Set only once with full data
-    setInterviewInfo({
-      ...interview,
-      userName: userName,
-      userEmail: userEmail,
-    });
+    setLoading(true);
 
-    setLoading(false);
-    router.push(`/interview/${interview_id}/start`);
+    try {
+      const { data, error } = await supabase
+        .from("Interviews")
+        .select("*")
+        .eq("interview_id", interview_id)
+        .single();
+
+      if (error || !data) {
+        toast.error("Interview not found");
+        setLoading(false);
+        return;
+      }
+
+      setInterviewInfo({
+        ...data,
+        userName: userName.trim(),
+        userEmail: userEmail.trim(),
+      });
+
+      router.push(`/interview/${interview_id}/start`);
+    } catch (error) {
+      console.error("Error joining interview:", error);
+      toast.error("Failed to join interview");
+      setLoading(false);
+    }
   };
 
   return (

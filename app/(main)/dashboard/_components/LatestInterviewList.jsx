@@ -15,10 +15,12 @@ function LatestInterviewList() {
   const router = useRouter();
 
   useEffect(() => {
-    user && GetInterviewList();
-  }, [user, pathname]); // Add pathname to dependencies to refresh when navigating back
+    if (user) {
+      GetInterviewList();
+    }
+  }, [user, pathname]);
 
-  // Also refresh when window gains focus (user comes back from another tab/page)
+  // Refresh when window gains focus
   useEffect(() => {
     const handleFocus = () => {
       if (user) {
@@ -26,27 +28,37 @@ function LatestInterviewList() {
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && user) {
+        GetInterviewList();
+      }
+    };
+
     window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [user]);
 
   const GetInterviewList = async () => {
-    console.log('🔄 Fetching interview list for user:', user?.email);
-    let { data: Interviews, error } = await supabase
-      .from('Interviews')
-      .select('*')
-      .eq('userEmail', user?.email);
+    if (!user?.email) return;
 
-    console.log('📊 User Interviews:', {
-      count: Interviews?.length || 0,
-      interviews: Interviews?.map(interview => ({
-        id: interview.id,
-        jobPosition: interview.jobPosition,
-        createdAt: interview.created_at
-      })) || [],
-      error: error
-    });
-    setInterviewList(Interviews);
+    try {
+      const { data, error } = await supabase
+        .from('Interviews')
+        .select('*')
+        .eq('userEmail', user.email)
+        .order('created_at', { ascending: false });
+
+      if (!error) {
+        setInterviewList(data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching interviews:', error);
+    }
   };
 
   return (

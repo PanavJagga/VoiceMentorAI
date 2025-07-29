@@ -50,68 +50,57 @@ function Provider({ children }) {
 
   const CreateNewUser = async () => {
     try {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (error) {
-        console.log('Auth error (can be ignored):', error.message);
+      setLoading(true);
+
+      const { data: { user: authUser }, error } = await supabase.auth.getUser();
+      if (error || !authUser?.email) {
         setUser(null);
         setLoading(false);
         return;
       }
-      if (!user?.email) {
-        setUser(null);
-        setLoading(false);
-        return;
-      }
 
-    let { data: Users } = await supabase
-      .from('Users')
-      .select("*")
-      .eq('email', user?.email);
-
-    if (Users?.length === 0) {
-      // Determine if user signed up with email/password or Google
-      const isEmailSignup = !user?.user_metadata?.name && !user?.user_metadata?.picture;
-
-      const { data, error } = await supabase.from("Users").insert([
-        {
-          name: user?.user_metadata?.name || null,
-          email: user?.email,
-          picture: user?.user_metadata?.picture || null,
-          isPremium: false,
-          signupMethod: isEmailSignup ? 'email' : 'google'
-        }
-      ]);
-
-      if (error) {
-        console.error('Error creating user:', error);
-      }
-
-      // Fetch the created user data
-      const { data: newUser } = await supabase
+      // Get or create user
+      let { data: userData, error: fetchError } = await supabase
         .from('Users')
         .select("*")
-        .eq('email', user?.email)
+        .eq('email', authUser.email)
         .single();
 
-      setUser(newUser);
+      if (fetchError && fetchError.code === 'PGRST116') {
+        // User doesn't exist, create them
+        const isEmailSignup = !authUser.user_metadata?.name && !authUser.user_metadata?.picture;
+
+        const { data: newUser, error: createError } = await supabase
+          .from("Users")
+          .insert([{
+            name: authUser.user_metadata?.name || null,
+            email: authUser.email,
+            picture: authUser.user_metadata?.picture || null,
+            isPremium: false,
+            signupMethod: isEmailSignup ? 'email' : 'google'
+          }])
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Error creating user:', createError);
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        userData = newUser;
+      } else if (fetchError) {
+        console.error('Error fetching user:', fetchError);
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      setUser(userData);
       setLoading(false);
-      return;
-    }
-
-    // Set user data and log session info
-    const userData = Users?.[0];
-    setUser(userData);
-
-    // Single consolidated log with all relevant info
-    console.log('User Session:', {
-      email: user?.email,
-      name: userData?.name || user?.user_metadata?.name,
-      credits: userData?.credits,
-      hasInterviews: userData ? 'Will fetch separately' : 'New user'
-    });
-
-    setLoading(false);
     } catch (error) {
+      console.error('Error in CreateNewUser:', error);
       setUser(null);
       setLoading(false);
     }
