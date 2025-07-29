@@ -22,6 +22,7 @@ function QuestionList({ formData, onCreateLink }) {
   const [userCredits, setUserCredits] = useState(0);
   const [isPremium, setIsPremium] = useState(false);
   const isMountedAndCalled = useRef(false);
+  const isCreatingInterview = useRef(false);
 
   const generateQuestionList = async () => {
     setLoading(true);
@@ -96,14 +97,29 @@ function QuestionList({ formData, onCreateLink }) {
     }
   }, [formData]);
 
+  // Cleanup effect to reset flags on unmount
+  useEffect(() => {
+    return () => {
+      isCreatingInterview.current = false;
+    };
+  }, []);
+
   const handleFinish = async () => {
+    // Prevent multiple clicks and concurrent requests
+    if (saveLoading || isCreatingInterview.current) {
+      console.log('⚠️ Interview creation already in progress, ignoring duplicate request');
+      return;
+    }
+
     // Check credits before creating interview
     if (!isPremium && userCredits <= 0) {
       toast.error('You have no credits remaining. Please upgrade to Premium for unlimited interviews.');
       return;
     }
 
+    // Set flags to prevent duplicate requests
     setSaveLoading(true);
+    isCreatingInterview.current = true;
     const interview_id = uuidv4();
 
     try {
@@ -121,8 +137,11 @@ function QuestionList({ formData, onCreateLink }) {
         .select();
 
       if (error) {
+        console.error('Supabase error:', error);
         throw error;
       }
+
+      console.log('✅ Interview created successfully:', data);
 
       // Success message - credits will be automatically recalculated by CreditsDisplay component
       if (!isPremium) {
@@ -144,12 +163,14 @@ function QuestionList({ formData, onCreateLink }) {
       // Trigger refresh of all credit displays across the app
       triggerRefresh();
 
+      // Call the callback to proceed to next step
       onCreateLink(interview_id);
     } catch (error) {
-      console.error('Error creating interview:', error);
+      console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);
+      isCreatingInterview.current = false;
     }
   };
 

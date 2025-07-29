@@ -1,15 +1,20 @@
 'use client';
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Calendar, Clock, Copy, Link as LinkIcon, List, Mail, Plus, Mic } from "lucide-react";
 import {Button} from "@/components/ui/button"
 import { toast } from "sonner";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 function InterviewLink({interview_id,formData}) {
+    const router = useRouter();
+    const [countdown, setCountdown] = useState(5);
+
     // Get the base URL - use environment variable if available, otherwise construct from window.location
     const getBaseUrl = () => {
         if (process.env.NEXT_PUBLIC_HOST_URL) {
+            // Environment variable already includes /interview path
             return process.env.NEXT_PUBLIC_HOST_URL;
         }
         // Fallback for when environment variable is not set
@@ -22,12 +27,32 @@ function InterviewLink({interview_id,formData}) {
 
     const url = `${getBaseUrl()}/${interview_id}`;
 
+    // Auto-redirect to interview page with countdown
+    useEffect(() => {
+        const countdownInterval = setInterval(() => {
+            setCountdown((prev) => {
+                if (prev <= 1) {
+                    clearInterval(countdownInterval);
+                    router.push(`/interview/${interview_id}`);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(countdownInterval);
+    }, [interview_id, router]);
+
     const GetInterviewUrl=()=>{
         return url;
     }
     const onCopyLink=async()=>{
         await navigator.clipboard.writeText(url);
         toast('Link Copied')
+    }
+
+    const handleGoToInterview = () => {
+        router.push(`/interview/${interview_id}`);
     }
 
     return (
@@ -41,6 +66,9 @@ function InterviewLink({interview_id,formData}) {
                 <p className='text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto'>
                     Share this link with your candidates to start the interview process.
                     They'll receive personalized AI-powered questions.
+                </p>
+                <p className='text-sm text-purple-600 mt-2 font-medium'>
+                    Redirecting to interview page in {countdown} seconds...
                 </p>
             </div>
 
@@ -121,7 +149,14 @@ function InterviewLink({interview_id,formData}) {
             </div>
 
             {/* Navigation Buttons */}
-            <div className='flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center w-full max-w-md'>
+            <div className='flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center w-full max-w-2xl'>
+                <Button
+                    onClick={handleGoToInterview}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white p-3 lg:p-4 rounded-xl font-medium transition-all duration-300 hover:scale-105 shadow-lg"
+                >
+                    <Mic className="h-4 w-4 mr-2" />
+                    <span className="text-sm lg:text-base">Go to Interview</span>
+                </Button>
                 <Link href={'/dashboard?refresh=' + Date.now()} className="flex-1">
                     <Button
                         variant={'outline'}
