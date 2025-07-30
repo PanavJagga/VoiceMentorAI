@@ -56,7 +56,7 @@ function Login() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: 'https://app.voicementor.ai/auth/callback'
+        redirectTo: 'https://voicementorai.vercel.app/auth/callback'
       }
     });
     if (error) {

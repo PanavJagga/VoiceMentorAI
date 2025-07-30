@@ -11,7 +11,7 @@ function InterviewLink({interview_id,formData}) {
     // Get the base URL - always use the deployed domain
     const getBaseUrl = () => {
         // Always use the production domain for interview links
-        return 'https://app.voicementor.ai/interview';
+        return 'https://voicementorai.vercel.app/interview';
     };
 
     const url = `${getBaseUrl()}/${interview_id}`;
