@@ -23,8 +23,9 @@ function DashBoardProviderContent({ children }) {
 
   // Redirect to landing page if user is not authenticated
   useEffect(() => {
-    // Clear any problematic flags
+    // Clear any problematic flags and interview-related state
     sessionStorage.removeItem('navigationInterrupted');
+    sessionStorage.removeItem('mockFeedback');
 
     // Check if user just logged out
     const justLoggedOut = sessionStorage.getItem('justLoggedOut');

@@ -50,7 +50,13 @@ export const useCredits = () => {
   };
 
   useEffect(() => {
-    calculateCredits();
+    if (user) {
+      // Force refresh when component mounts or user changes
+      const timer = setTimeout(() => {
+        calculateCredits();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
   }, [user]);
 
   // Handle navigation and state recovery

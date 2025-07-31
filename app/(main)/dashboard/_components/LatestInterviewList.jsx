@@ -16,7 +16,11 @@ function LatestInterviewList() {
 
   useEffect(() => {
     if (user) {
-      GetInterviewList();
+      // Force refresh when coming from interview pages
+      const timer = setTimeout(() => {
+        GetInterviewList();
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [user, pathname]);
 
