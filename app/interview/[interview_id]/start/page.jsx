@@ -30,15 +30,29 @@ function StartInterviewPage() {
   }, [conversationHistory]);
 
   useEffect(() => {
+    console.log('Interview info in start page:', interviewInfo);
+
+    // If no interview info after 5 seconds, redirect back
+    const timeoutId = setTimeout(() => {
+      if (!interviewInfo) {
+        console.log('No interview info found, redirecting back...');
+        toast.error('Interview data not found. Please try again.');
+        router.replace(`/interview/${interview_id}`);
+      }
+    }, 5000);
+
     if (
       interviewInfo?.questionList &&
       interviewInfo.questionList.length > 0 &&
       !hasStartedRef.current
     ) {
+      clearTimeout(timeoutId);
       hasStartedRef.current = true;
       startCall();
     }
-  }, [interviewInfo]);
+
+    return () => clearTimeout(timeoutId);
+  }, [interviewInfo, interview_id, router]);
 
   const startCall = () => {
     const questions = interviewInfo?.questionList;
@@ -168,6 +182,19 @@ function StartInterviewPage() {
        vapi.off('message', handleMessage);
      };
   }, []);
+
+  // Show loading state if no interview info
+  if (!interviewInfo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ minHeight: '100vh', minHeight: '100dvh' }}>
+        <div className="text-center">
+          <Loader2Icon className="w-8 h-8 animate-spin mx-auto mb-4 text-purple-600" />
+          <p className="text-gray-600">Loading interview data...</p>
+          <p className="text-sm text-gray-500 mt-2">If this takes too long, you'll be redirected back</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8" style={{ minHeight: '100vh', minHeight: '100dvh' }}>

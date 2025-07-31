@@ -56,6 +56,12 @@ function Interview() {
 
     setLoading(true);
 
+    // Add timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      setLoading(false);
+      toast.error("Request timed out. Please try again.");
+    }, 10000); // 10 second timeout
+
     try {
       const { data, error } = await supabase
         .from("Interviews")
@@ -63,20 +69,29 @@ function Interview() {
         .eq("interview_id", interview_id)
         .single();
 
+      clearTimeout(timeoutId);
+
       if (error || !data) {
         toast.error("Interview not found");
         setLoading(false);
         return;
       }
 
-      setInterviewInfo({
+      const interviewData = {
         ...data,
         userName: userName.trim(),
         userEmail: userEmail.trim(),
-      });
+      };
 
-      router.push(`/interview/${interview_id}/start`);
+      console.log('Setting interview info:', interviewData);
+      setInterviewInfo(interviewData);
+
+      // Use replace to avoid back button issues and ensure clean navigation
+      console.log('Navigating to start page...');
+      router.replace(`/interview/${interview_id}/start`);
+
     } catch (error) {
+      clearTimeout(timeoutId);
       console.error("Error joining interview:", error);
       toast.error("Failed to join interview");
       setLoading(false);
@@ -170,13 +185,21 @@ function Interview() {
 
           {/* Join Button */}
           <Button
-            className="w-full py-4 text-lg font-bold bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-            disabled={loading || !userName}
+            className="w-full py-4 text-lg font-bold bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={loading || !userName?.trim() || !userEmail?.trim()}
             onClick={onJoinInterview}
           >
-            <Video className="mr-3 h-5 w-5" />
-            {loading && <Loader2Icon className="animate-spin mr-3 h-5 w-5" />}
-            {loading ? 'Joining Interview...' : 'Join Interview'}
+            {loading ? (
+              <>
+                <Loader2Icon className="animate-spin mr-3 h-5 w-5" />
+                Joining Interview...
+              </>
+            ) : (
+              <>
+                <Video className="mr-3 h-5 w-5" />
+                Join Interview
+              </>
+            )}
           </Button>
         </div>
       </div>

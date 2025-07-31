@@ -137,7 +137,14 @@ function DashBoardProviderContent({ children }) {
       {/* Top Header with VoiceMentorAI Title */}
       <div className="w-full bg-white/90 backdrop-blur-sm border-b border-gray-200 shadow-sm sticky top-0 z-50">
         <div className="w-full px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="inline-block">
+          <Link
+            href="/"
+            className="inline-block"
+            onClick={() => {
+              // Set flag to allow logged-in users to stay on landing page
+              sessionStorage.setItem('fromDashboard', 'true');
+            }}
+          >
             <span className="text-2xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity duration-200" style={{ color: '#8b5cf6' }}>
               VoiceMentorAI
             </span>

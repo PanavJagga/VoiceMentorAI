@@ -25,7 +25,13 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="flex flex-col items-center gap-4 mt-5">
-        <Link href="/">
+        <Link
+          href="/"
+          onClick={() => {
+            // Set flag to allow logged-in users to stay on landing page
+            sessionStorage.setItem('fromDashboard', 'true');
+          }}
+        >
           <span className="text-2xl font-bold tracking-tight cursor-pointer" style={{ color: '#8b5cf6' }}>VoiceMentorAI</span>
         </Link>
         <Button
