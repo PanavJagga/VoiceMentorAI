@@ -46,17 +46,7 @@ export default function VoiceMentorAI() {
       return;
     }
 
-    // Check if navigation was interrupted
-    const navigationInterrupted = sessionStorage.getItem('navigationInterrupted');
-    if (navigationInterrupted) {
-      sessionStorage.removeItem('navigationInterrupted');
-      // Clear all cached data
-      sessionStorage.clear();
-      localStorage.removeItem('interviewCreated');
-      localStorage.removeItem('creditUpdate');
-      setAuthLoading(false);
-      return;
-    }
+
 
     // Auto-redirect logged-in users
     if (user?.email) {

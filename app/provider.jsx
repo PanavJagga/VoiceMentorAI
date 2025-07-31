@@ -45,11 +45,6 @@ function Provider({ children }) {
     );
 
     // Handle browser navigation events
-    const handleBeforeUnload = () => {
-      // Clear any pending operations
-      sessionStorage.setItem('navigationInterrupted', 'true');
-    };
-
     const handlePopState = () => {
       // Handle back button navigation
       if (mounted && user) {
@@ -60,13 +55,11 @@ function Provider({ children }) {
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('popstate', handlePopState);
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
-      window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
     };
   }, []);

@@ -13,17 +13,10 @@ function InterviewLayout({children}) {
             setInterviewInfo(null);
         };
 
-        const handleBeforeUnload = () => {
-            // Clear interview data when leaving
-            setInterviewInfo(null);
-        };
-
         window.addEventListener('popstate', handlePopState);
-        window.addEventListener('beforeunload', handleBeforeUnload);
 
         return () => {
             window.removeEventListener('popstate', handlePopState);
-            window.removeEventListener('beforeunload', handleBeforeUnload);
         };
     }, []);
 

@@ -23,6 +23,9 @@ function DashBoardProviderContent({ children }) {
 
   // Redirect to landing page if user is not authenticated
   useEffect(() => {
+    // Clear any problematic flags
+    sessionStorage.removeItem('navigationInterrupted');
+
     // Check if user just logged out
     const justLoggedOut = sessionStorage.getItem('justLoggedOut');
     if (justLoggedOut) {
@@ -32,14 +35,7 @@ function DashBoardProviderContent({ children }) {
       return;
     }
 
-    // Check if navigation was interrupted
-    const navigationInterrupted = sessionStorage.getItem('navigationInterrupted');
-    if (navigationInterrupted) {
-      sessionStorage.removeItem('navigationInterrupted');
-      // Force refresh user state
-      window.location.reload();
-      return;
-    }
+
 
     // Wait for user state to be determined
     if (user === undefined) {
@@ -54,7 +50,7 @@ function DashBoardProviderContent({ children }) {
 
     // User is authenticated
     setIsLoading(false);
-  }, [user, router, pathname]);
+  }, [user, router]);
 
   // Show loading while determining auth state
   if (isLoading || user === undefined) {
