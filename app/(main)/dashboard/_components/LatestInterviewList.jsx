@@ -16,6 +16,12 @@ function LatestInterviewList() {
 
   useEffect(() => {
     if (user) {
+      // Check for dashboard refresh signal
+      const refreshSignal = localStorage.getItem('dashboardRefresh');
+      if (refreshSignal) {
+        localStorage.removeItem('dashboardRefresh');
+      }
+
       // Force refresh when coming from interview pages
       const timer = setTimeout(() => {
         GetInterviewList();
@@ -52,6 +58,11 @@ function LatestInterviewList() {
       if (e.key === 'interviewCreated' && user) {
         GetInterviewList();
         localStorage.removeItem('interviewCreated');
+      }
+      // Handle dashboard refresh signal
+      if (e.key === 'dashboardRefresh' && user) {
+        GetInterviewList();
+        localStorage.removeItem('dashboardRefresh');
       }
     };
 

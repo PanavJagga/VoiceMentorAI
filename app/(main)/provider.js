@@ -40,18 +40,33 @@ function DashBoardProviderContent({ children }) {
 
     // Wait for user state to be determined
     if (user === undefined) {
+      console.log('Dashboard: User state is undefined, waiting...');
       return; // Still loading
     }
 
     if (user === null) {
+      console.log('Dashboard: User is null, redirecting to landing page');
       setIsLoading(false);
       router.push('/');
       return;
     }
 
     // User is authenticated
+    console.log('Dashboard: User authenticated, loading dashboard');
     setIsLoading(false);
   }, [user, router]);
+
+  // Add timeout to prevent infinite loading
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (isLoading) {
+        console.log('Dashboard loading timeout, forcing load');
+        setIsLoading(false);
+      }
+    }, 5000); // 5 second timeout
+
+    return () => clearTimeout(timeout);
+  }, [isLoading]);
 
   // Show loading while determining auth state
   if (isLoading || user === undefined) {

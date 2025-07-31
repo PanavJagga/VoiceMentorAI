@@ -139,9 +139,10 @@ const CompletedInterview = () => {
         <XCircle className="w-12 h-12 mb-2 text-red-500" />
         <p>Feedback not available for this interview.</p>
         <Button onClick={() => {
-          // Clear any interview-related state and force navigation
+          // Clear any interview-related state
           sessionStorage.removeItem('mockFeedback');
-          window.location.href = '/dashboard';
+          // Use replace to avoid back button issues
+          router.replace('/dashboard');
         }} className="mt-4 bg-purple-600 hover:bg-purple-700 text-white">Back to Dashboard</Button>
       </div>
     );
@@ -208,9 +209,10 @@ const CompletedInterview = () => {
 
       <div className="flex justify-center mt-8">
         <Button onClick={() => {
-          // Clear any interview-related state and force navigation
+          // Clear any interview-related state
           sessionStorage.removeItem('mockFeedback');
-          window.location.href = '/dashboard';
+          // Use replace to avoid back button issues
+          router.replace('/dashboard');
         }} className="bg-purple-600 hover:bg-purple-700 text-white">
           Back to Dashboard
         </Button>

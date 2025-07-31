@@ -66,6 +66,11 @@ export const useCredits = () => {
         calculateCredits();
         localStorage.removeItem('creditUpdate');
       }
+      // Handle dashboard refresh signal
+      if (e.key === 'dashboardRefresh' && user) {
+        calculateCredits();
+        localStorage.removeItem('dashboardRefresh');
+      }
     };
 
     const handlePopState = () => {
