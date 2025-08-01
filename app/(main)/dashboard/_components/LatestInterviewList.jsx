@@ -26,7 +26,20 @@ function LatestInterviewList() {
       const timer = setTimeout(() => {
         GetInterviewList();
       }, 100);
-      return () => clearTimeout(timer);
+
+      // Add timeout to prevent infinite loading
+      const loadingTimeout = setTimeout(() => {
+        console.log('Dashboard loading timeout, forcing completion');
+        setInterviewList([]);
+      }, 5000);
+
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(loadingTimeout);
+      };
+    } else {
+      // If no user, clear the list
+      setInterviewList([]);
     }
   }, [user, pathname]);
 
@@ -80,20 +93,32 @@ function LatestInterviewList() {
   }, [user]);
 
   const GetInterviewList = async () => {
-    if (!user?.email) return;
+    if (!user?.email) {
+      console.log('No user email, setting empty list');
+      setInterviewList([]);
+      return;
+    }
 
     try {
+      console.log('Fetching interviews for user:', user.email);
+
       const { data, error } = await supabase
         .from('Interviews')
         .select('*')
         .eq('userEmail', user.email)
         .order('created_at', { ascending: false });
 
-      if (!error) {
-        setInterviewList(data || []);
+      if (error) {
+        console.error('Supabase error fetching interviews:', error);
+        setInterviewList([]);
+        return;
       }
+
+      console.log('Successfully fetched interviews:', data?.length || 0, 'interviews');
+      setInterviewList(data || []);
     } catch (error) {
       console.error('Error fetching interviews:', error);
+      setInterviewList([]);
     }
   };
 

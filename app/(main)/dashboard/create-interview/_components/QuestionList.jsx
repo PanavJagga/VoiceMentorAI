@@ -24,10 +24,22 @@ function QuestionList({ formData, onCreateLink }) {
 
   const generateQuestionList = async () => {
     setLoading(true);
+
+    // Add timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      console.log('Question generation timeout');
+      setLoading(false);
+      toast.error('Request timed out. Please try again.');
+    }, 30000); // 30 seconds timeout
+
     try {
+      console.log('Generating questions for:', formData.jobPosition);
+
       const response = await axios.post('/api/ai-model', {
         ...formData,
       });
+
+      clearTimeout(timeoutId);
 
       const rawText = response.data.raw;
       console.log('✅ Raw from Gemini:', rawText);
@@ -39,8 +51,10 @@ function QuestionList({ formData, onCreateLink }) {
         new Map(parsed.interviewQuestions.map((q) => [q.question, q])).values()
       );
 
+      console.log('✅ Generated questions:', uniqueQuestions.length);
       setQuestionList(uniqueQuestions);
     } catch (error) {
+      clearTimeout(timeoutId);
       console.error('❌ Error parsing response:', error);
       toast.error('Something went wrong. Please try again.');
     } finally {
@@ -90,6 +104,12 @@ function QuestionList({ formData, onCreateLink }) {
     const interview_id = uuidv4();
 
     try {
+      console.log('Creating interview with data:', {
+        jobPosition: formData.jobPosition,
+        userEmail: user.email,
+        questionCount: questionList.length
+      });
+
       const { data, error } = await supabase
         .from('Interviews')
         .insert([{
@@ -103,8 +123,12 @@ function QuestionList({ formData, onCreateLink }) {
         }])
         .select();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
 
+      console.log('Interview created successfully:', data);
       toast.success('Interview created successfully!');
 
       // Trigger state updates across the app

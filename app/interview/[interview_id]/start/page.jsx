@@ -86,11 +86,30 @@ function StartInterviewPage() {
 
   const GenerateFeedback = async () => {
     setLoading(true);
+
+    // Add timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      console.log('Feedback generation timeout');
+      setLoading(false);
+      toast.error('Feedback generation timed out. Please try again.');
+    }, 60000); // 60 seconds timeout
+
     try {
+      console.log('Generating feedback for interview:', interview_id);
       const currentConversation = conversationHistoryRef.current;
+
+      if (!currentConversation || currentConversation.length === 0) {
+        clearTimeout(timeoutId);
+        toast.error('No conversation data available for feedback.');
+        setLoading(false);
+        return;
+      }
+
       const result = await axios.post('/api/ai-feedback', {
         conversation: currentConversation,
       });
+
+      clearTimeout(timeoutId);
 
       const content = result.data.content;
       const FINAL_CONTENT = content.replace(/```json/g, '').replace(/```/g, '');
@@ -105,13 +124,14 @@ function StartInterviewPage() {
         return;
       }
 
+      console.log('Saving feedback to database...');
       const { data, error } = await supabase
         .from('interview-feedback')
         .insert([{
           userName: interviewInfo?.userName,
           userEmail: interviewInfo?.userEmail,
           interview_id: interview_id,
-          feedback: feedbackData, // The entire JSON object from the AI is stored here
+          feedback: feedbackData,
         }])
         .select();
 
@@ -124,6 +144,7 @@ function StartInterviewPage() {
       }
 
     } catch (err) {
+      clearTimeout(timeoutId);
       console.error('❌ Error generating or saving feedback:', err);
       toast.error('An error occurred during the feedback process.');
     } finally {
