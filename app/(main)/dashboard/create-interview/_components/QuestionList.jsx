@@ -100,14 +100,24 @@ function QuestionList({ formData, onCreateLink }) {
       return;
     }
 
+    console.log('🚀 Starting interview creation...');
     setSaveLoading(true);
+
+    // Add timeout protection
+    const timeoutId = setTimeout(() => {
+      console.log('⏰ Interview creation timeout');
+      setSaveLoading(false);
+      toast.error('Interview creation timed out. Please try again.');
+    }, 30000); // 30 seconds
+
     const interview_id = uuidv4();
 
     try {
       console.log('Creating interview with data:', {
         jobPosition: formData.jobPosition,
         userEmail: user.email,
-        questionCount: questionList.length
+        questionCount: questionList.length,
+        interview_id: interview_id
       });
 
       const { data, error } = await supabase
@@ -123,22 +133,30 @@ function QuestionList({ formData, onCreateLink }) {
         }])
         .select();
 
+      clearTimeout(timeoutId);
+
       if (error) {
-        console.error('Supabase error:', error);
+        console.error('❌ Supabase error:', error);
         throw error;
       }
 
-      console.log('Interview created successfully:', data);
+      console.log('✅ Interview created successfully:', data);
       toast.success('Interview created successfully!');
 
       // Trigger state updates across the app
-      refreshCredits();
-      localStorage.setItem('interviewCreated', Date.now().toString());
-      localStorage.setItem('creditUpdate', Date.now().toString());
+      try {
+        refreshCredits();
+        localStorage.setItem('interviewCreated', Date.now().toString());
+        localStorage.setItem('creditUpdate', Date.now().toString());
+      } catch (storageError) {
+        console.warn('Storage update failed:', storageError);
+      }
 
+      console.log('📋 Calling onCreateLink...');
       onCreateLink(interview_id);
     } catch (error) {
-      console.error('Error creating interview:', error);
+      clearTimeout(timeoutId);
+      console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);
