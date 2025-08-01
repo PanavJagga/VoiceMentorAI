@@ -256,8 +256,8 @@ export default function VoiceMentorAI() {
       `}</style>
 
       {/* Hero Section */}
-      <section id="hero" className="relative w-full overflow-hidden bg-white">
-        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh]">
+      <section id="hero" className="relative w-full overflow-hidden bg-white flex items-center justify-center">
+        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh] mx-auto">
           {/* Pulsating mic icon */}
           <div className="relative flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-[#8b5cf6]/10 animate-pulse-glow">
             <Mic className="z-10 h-8 w-8 md:h-10 md:w-10 text-[#8b5cf6]" />
