@@ -56,11 +56,8 @@ export default function VoiceMentorAI() {
       return;
     }
 
-    // Check if we're in demo mode
-    const demoMode = sessionStorage.getItem('demoMode');
-
-    // Auto-redirect logged-in users only if they didn't come from dashboard and not in demo mode
-    if (user?.email && !demoMode) {
+    // Auto-redirect logged-in users only if they didn't come from dashboard
+    if (user?.email) {
       router.push('/dashboard');
       return;
     }
@@ -192,22 +189,7 @@ export default function VoiceMentorAI() {
         </div>
         <div className="flex items-center gap-2">
           {user && (user.picture || user.email) ? (
-            <>
-              {/* Demo Mode Toggle */}
-              <button
-                onClick={() => {
-                  sessionStorage.setItem('demoMode', 'true');
-                  sessionStorage.setItem('justLoggedOut', 'true');
-                  setUser && setUser(null);
-                  toast.success('Demo mode enabled! You can now show the login page.');
-                }}
-                className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg flex items-center gap-2 transition-colors text-xs font-medium"
-                title="Enable demo mode for presentations"
-              >
-                Demo
-              </button>
-
-              <button
+            <button
               onClick={async () => {
                 console.log('Landing page logout clicked');
                 try {
@@ -242,7 +224,6 @@ export default function VoiceMentorAI() {
               <LogOut className="h-4 w-4" />
               Logout
             </button>
-            </>
           ) : (
             <>
               <Link href="/auth" className="hidden sm:block">

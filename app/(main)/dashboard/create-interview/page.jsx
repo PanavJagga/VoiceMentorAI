@@ -107,12 +107,21 @@ function CreateInterviewContent() {
     console.log("FormData updated:", formData);
   }, [formData]);
 
+  useEffect(() => {
+    console.log("Step changed to:", step);
+  }, [step]);
+
   const onCreateLink = (interview_id) => {
-    console.log('onCreateLink called with:', interview_id);
+    console.log('📋 onCreateLink called with interview_id:', interview_id);
+    console.log('📋 Current step before update:', step);
+
     setInterviewId(interview_id);
     setStep(3);
+
     // Save the interview ID
     localStorage.setItem('tempInterviewId', interview_id);
+
+    console.log('📋 Step updated to 3, interviewId set');
   }
 
   // Clean up function to clear saved data

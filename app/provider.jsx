@@ -3,12 +3,10 @@ import { supabase } from '../lib/supabaseClient';
 import React, { useEffect, useState, useContext } from 'react';
 import { UserDetailContext } from '../context/UserDetailContext';
 import { useLoadingManager } from '../hooks/useLoadingManager';
-import { useDemoMode } from '../hooks/useDemoMode';
 
 function Provider({ children }) {
   const [user, setUser] = useState();
   const { loading, startLoading, stopLoading } = useLoadingManager(true, 8000);
-  const { isDemoMode, enableDemoMode, disableDemoMode, clearAllAuthData } = useDemoMode();
 
   useEffect(() => {
     let mounted = true;
@@ -24,12 +22,7 @@ function Provider({ children }) {
           return;
         }
 
-        // Check if we're in demo mode (no auto-login)
-        if (isDemoMode) {
-          setUser(null);
-          stopLoading();
-          return;
-        }
+
 
         // Check current session without auto-refresh
         const { data: { session }, error } = await supabase.auth.getSession();
@@ -185,11 +178,7 @@ function Provider({ children }) {
     user,
     setUser,
     loading,
-    updateUser,
-    isDemoMode,
-    enableDemoMode,
-    disableDemoMode,
-    clearAllAuthData
+    updateUser
   };
 
   return (

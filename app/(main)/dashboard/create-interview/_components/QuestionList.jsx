@@ -82,8 +82,19 @@ function QuestionList({ formData, onCreateLink }) {
     };
   }, []);
 
+  // Test function to bypass database
+  const handleTestFinish = () => {
+    console.log('🧪 Test finish called - bypassing database');
+    const test_interview_id = 'test-' + Date.now();
+    onCreateLink(test_interview_id);
+  };
+
   const handleFinish = async () => {
-    if (saveLoading) return;
+    // Prevent multiple simultaneous calls
+    if (saveLoading || handleFinish.isRunning) {
+      console.log('Interview creation already in progress');
+      return;
+    }
 
     if (!user?.email) {
       toast.error('Please log in to create an interview');
@@ -101,26 +112,35 @@ function QuestionList({ formData, onCreateLink }) {
     }
 
     console.log('🚀 Starting interview creation...');
+    handleFinish.isRunning = true;
     setSaveLoading(true);
 
     // Add timeout protection
     const timeoutId = setTimeout(() => {
       console.log('⏰ Interview creation timeout');
       setSaveLoading(false);
+      handleFinish.isRunning = false;
       toast.error('Interview creation timed out. Please try again.');
-    }, 30000); // 30 seconds
+    }, 10000); // 10 seconds timeout
 
     const interview_id = uuidv4();
 
     try {
       console.log('Creating interview with data:', {
         jobPosition: formData.jobPosition,
+        jobDescription: formData.jobDescription?.substring(0, 100) + '...',
+        duration: formData.duration,
+        type: formData.type,
         userEmail: user.email,
         questionCount: questionList.length,
-        interview_id: interview_id
+        interview_id: interview_id,
+        questionListSample: questionList.slice(0, 2)
       });
 
-      const { data, error } = await supabase
+      console.log('Starting Supabase insert operation...');
+
+      // Create the Supabase operation
+      const supabaseOperation = supabase
         .from('Interviews')
         .insert([{
           jobPosition: formData.jobPosition,
@@ -132,6 +152,18 @@ function QuestionList({ formData, onCreateLink }) {
           interview_id: interview_id,
         }])
         .select();
+
+      // Create a timeout promise
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Supabase operation timeout after 8 seconds'));
+        }, 8000);
+      });
+
+      // Race between the operation and timeout
+      const { data, error } = await Promise.race([supabaseOperation, timeoutPromise]);
+
+      console.log('Supabase operation completed');
 
       clearTimeout(timeoutId);
 
@@ -160,6 +192,7 @@ function QuestionList({ formData, onCreateLink }) {
       toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);
+      handleFinish.isRunning = false;
     }
   };
 
@@ -251,6 +284,31 @@ function QuestionList({ formData, onCreateLink }) {
                (!isPremium && userCredits <= 0) ? 'No Credits Available' :
                'Finish & Create Interview'}
             </Button>
+
+            {/* Test Button - for debugging */}
+            <Button
+              onClick={handleTestFinish}
+              variant="outline"
+              className="w-full mt-3 border-blue-300 text-blue-600 hover:bg-blue-50"
+            >
+              🧪 Test Skip Database (Debug)
+            </Button>
+
+            {/* Reset Button - appears when stuck loading */}
+            {saveLoading && (
+              <Button
+                onClick={() => {
+                  console.log('Manual reset triggered');
+                  setSaveLoading(false);
+                  handleFinish.isRunning = false;
+                  toast.info('Reset loading state. You can try again.');
+                }}
+                variant="outline"
+                className="w-full mt-3 border-red-300 text-red-600 hover:bg-red-50"
+              >
+                Reset & Try Again
+              </Button>
+            )}
 
             {!isPremium && userCredits <= 0 && (
               <div className="mt-4 text-center">
