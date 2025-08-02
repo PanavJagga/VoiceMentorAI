@@ -92,6 +92,7 @@ function Provider({ children }) {
     try {
       // Prevent multiple simultaneous calls
       if (CreateNewUser.isRunning) {
+        console.log('CreateNewUser already running, skipping');
         return;
       }
       CreateNewUser.isRunning = true;
@@ -100,6 +101,7 @@ function Provider({ children }) {
 
       const { data: { user: authUser }, error } = await supabase.auth.getUser();
       if (error || !authUser?.email) {
+        console.log('No authenticated user found');
         setUser(null);
         stopLoading();
         CreateNewUser.isRunning = false;
@@ -146,6 +148,7 @@ function Provider({ children }) {
         return;
       }
 
+      console.log('User authenticated successfully:', userData.email);
       setUser(userData);
       stopLoading();
       CreateNewUser.isRunning = false;

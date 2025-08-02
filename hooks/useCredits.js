@@ -59,48 +59,44 @@ export const useCredits = () => {
 
   useEffect(() => {
     if (user?.email) {
-      // Force refresh when component mounts or user changes
-      const timer = setTimeout(() => {
-        calculateCredits();
-      }, 100);
-      return () => clearTimeout(timer);
+      console.log('useCredits: User detected, calculating credits for:', user.email);
+      calculateCredits();
     } else if (user === null) {
       // User is explicitly null (logged out)
+      console.log('useCredits: No user, setting default credits');
       setUserCredits(3);
       setIsPremium(false);
       setLoading(false);
     }
     // If user is undefined, keep loading state
-  }, [user]);
+  }, [user?.email]);
 
   // Handle navigation and state recovery
   useEffect(() => {
     const handleStorageChange = (e) => {
-      if (e.key === 'creditUpdate' && user) {
-        calculateCredits();
-        localStorage.removeItem('creditUpdate');
-      }
-      // Handle dashboard refresh signal
-      if (e.key === 'dashboardRefresh' && user) {
-        calculateCredits();
-        localStorage.removeItem('dashboardRefresh');
+      if ((e.key === 'creditUpdate' || e.key === 'interviewCreated' || e.key === 'dashboardRefresh') && user?.email) {
+        console.log('useCredits: Storage event detected:', e.key);
+        // Add small delay to ensure database consistency
+        setTimeout(() => {
+          calculateCredits();
+        }, 300);
+        localStorage.removeItem(e.key);
       }
     };
 
-    const handlePopState = () => {
-      if (user) {
-        setTimeout(() => {
-          calculateCredits();
-        }, 100);
+    const handleFocus = () => {
+      if (user?.email) {
+        console.log('useCredits: Window focus, recalculating credits');
+        calculateCredits();
       }
     };
 
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('focus', handleFocus);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('focus', handleFocus);
     };
   }, [user?.email]);
 

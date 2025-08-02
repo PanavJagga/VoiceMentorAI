@@ -86,7 +86,7 @@ function QuestionList({ formData, onCreateLink }) {
 
   const handleFinish = async () => {
     // Prevent multiple simultaneous calls
-    if (saveLoading || handleFinish.isRunning) {
+    if (saveLoading || isCreatingInterview.current) {
       console.log('Interview creation already in progress');
       return;
     }
@@ -107,16 +107,8 @@ function QuestionList({ formData, onCreateLink }) {
     }
 
     console.log('🚀 Starting interview creation...');
-    handleFinish.isRunning = true;
+    isCreatingInterview.current = true;
     setSaveLoading(true);
-
-    // Add timeout protection
-    const timeoutId = setTimeout(() => {
-      console.log('⏰ Interview creation timeout');
-      setSaveLoading(false);
-      handleFinish.isRunning = false;
-      toast.error('Interview creation timed out. Please try again.');
-    }, 10000); // 10 seconds timeout
 
     const interview_id = uuidv4();
 
@@ -134,8 +126,8 @@ function QuestionList({ formData, onCreateLink }) {
 
       console.log('Starting Supabase insert operation...');
 
-      // Create the Supabase operation
-      const supabaseOperation = supabase
+      // Create the interview in database
+      const { data, error } = await supabase
         .from('Interviews')
         .insert([{
           jobPosition: formData.jobPosition,
@@ -148,20 +140,6 @@ function QuestionList({ formData, onCreateLink }) {
         }])
         .select();
 
-      // Create a timeout promise
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(new Error('Supabase operation timeout after 8 seconds'));
-        }, 8000);
-      });
-
-      // Race between the operation and timeout
-      const { data, error } = await Promise.race([supabaseOperation, timeoutPromise]);
-
-      console.log('Supabase operation completed');
-
-      clearTimeout(timeoutId);
-
       if (error) {
         console.error('❌ Supabase error:', error);
         throw error;
@@ -172,9 +150,18 @@ function QuestionList({ formData, onCreateLink }) {
 
       // Trigger state updates across the app
       try {
+        // Refresh credits immediately
         refreshCredits();
+
+        // Signal other components to refresh
         localStorage.setItem('interviewCreated', Date.now().toString());
-        localStorage.setItem('creditUpdate', Date.now().toString());
+        localStorage.setItem('dashboardRefresh', Date.now().toString());
+
+        // Trigger storage events for cross-tab communication
+        window.dispatchEvent(new StorageEvent('storage', {
+          key: 'interviewCreated',
+          newValue: Date.now().toString()
+        }));
       } catch (storageError) {
         console.warn('Storage update failed:', storageError);
       }
@@ -182,12 +169,11 @@ function QuestionList({ formData, onCreateLink }) {
       console.log('📋 Calling onCreateLink...');
       onCreateLink(interview_id);
     } catch (error) {
-      clearTimeout(timeoutId);
       console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);
-      handleFinish.isRunning = false;
+      isCreatingInterview.current = false;
     }
   };
 

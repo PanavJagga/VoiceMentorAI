@@ -15,82 +15,63 @@ function LatestInterviewList() {
   const router = useRouter();
 
   useEffect(() => {
-    if (user) {
+    if (user?.email) {
+      console.log('LatestInterviewList: User detected, fetching interviews');
+
       // Check for dashboard refresh signal
       const refreshSignal = localStorage.getItem('dashboardRefresh');
       if (refreshSignal) {
         localStorage.removeItem('dashboardRefresh');
       }
 
-      // Force refresh when coming from interview pages
-      const timer = setTimeout(() => {
-        GetInterviewList();
-      }, 100);
-
-      // Add timeout to prevent infinite loading
-      const loadingTimeout = setTimeout(() => {
-        console.log('Dashboard loading timeout, forcing completion');
-        setInterviewList([]);
-      }, 5000);
-
-      return () => {
-        clearTimeout(timer);
-        clearTimeout(loadingTimeout);
-      };
-    } else {
-      // If no user, clear the list
+      // Immediate fetch for better responsiveness
+      GetInterviewList();
+    } else if (user === null) {
+      // User is explicitly null (logged out)
+      console.log('LatestInterviewList: No user, clearing list');
       setInterviewList([]);
     }
-  }, [user, pathname]);
+    // If user is undefined, keep current state (still loading)
+  }, [user?.email]);
 
   // Refresh when window gains focus or navigation occurs
   useEffect(() => {
     const handleFocus = () => {
-      if (user) {
+      if (user?.email) {
+        console.log('LatestInterviewList: Window focus, refreshing interviews');
         GetInterviewList();
       }
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden && user) {
+      if (!document.hidden && user?.email) {
+        console.log('LatestInterviewList: Visibility change, refreshing interviews');
         GetInterviewList();
-      }
-    };
-
-    const handlePopState = () => {
-      // Handle back button navigation
-      if (user) {
-        setTimeout(() => {
-          GetInterviewList();
-        }, 100);
       }
     };
 
     const handleStorageChange = (e) => {
-      // Handle storage changes (like credit updates)
-      if (e.key === 'interviewCreated' && user) {
-        GetInterviewList();
-        localStorage.removeItem('interviewCreated');
-      }
-      // Handle dashboard refresh signal
-      if (e.key === 'dashboardRefresh' && user) {
-        GetInterviewList();
-        localStorage.removeItem('dashboardRefresh');
+      // Handle storage changes (like interview creation)
+      if ((e.key === 'interviewCreated' || e.key === 'dashboardRefresh') && user?.email) {
+        console.log('LatestInterviewList: Storage event detected:', e.key);
+        // Add small delay to ensure database consistency
+        setTimeout(() => {
+          GetInterviewList();
+        }, 500);
+        localStorage.removeItem(e.key);
       }
     };
 
     window.addEventListener('focus', handleFocus);
-    window.addEventListener('popstate', handlePopState);
     window.addEventListener('storage', handleStorageChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('focus', handleFocus);
-      window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [user]);
+  }, [user?.email]);
 
   const GetInterviewList = async () => {
     if (!user?.email) {
