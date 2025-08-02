@@ -18,7 +18,7 @@ function Provider({ children }) {
         if (justLoggedOut) {
           sessionStorage.removeItem('justLoggedOut');
           setUser(null);
-          setLoading(false);
+          stopLoading();
           return;
         }
 
@@ -56,7 +56,7 @@ function Provider({ children }) {
 
         if (event === 'SIGNED_OUT') {
           setUser(null);
-          setLoading(false);
+          stopLoading();
           // Clear any cached data
           sessionStorage.removeItem('userCredits');
           sessionStorage.removeItem('interviewData');

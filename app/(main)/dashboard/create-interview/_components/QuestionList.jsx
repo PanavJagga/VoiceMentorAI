@@ -101,27 +101,6 @@ function QuestionList({ formData, onCreateLink }) {
       return;
     }
 
-    // Validate question list format and size
-    try {
-      const validQuestions = questionList.filter(q => q && typeof q === 'object' && q.question);
-      if (validQuestions.length === 0) {
-        toast.error('No valid questions found. Please regenerate questions.');
-        return;
-      }
-
-      const questionListSize = JSON.stringify(questionList).length;
-      if (questionListSize > 1000000) { // 1MB limit
-        toast.error('Question list is too large. Please regenerate with fewer questions.');
-        return;
-      }
-
-      console.log(`Question list validation passed: ${validQuestions.length} valid questions, ${Math.round(questionListSize/1024)}KB`);
-    } catch (validationError) {
-      console.error('Question list validation failed:', validationError);
-      toast.error('Invalid question format. Please regenerate questions.');
-      return;
-    }
-
     if (!canCreateInterview) {
       toast.error('No credits remaining. Please upgrade to Premium.');
       return;
@@ -142,18 +121,6 @@ function QuestionList({ formData, onCreateLink }) {
     const interview_id = uuidv4();
 
     try {
-      // Calculate payload size for debugging
-      const payload = {
-        jobPosition: formData.jobPosition,
-        jobDescription: formData.jobDescription,
-        duration: formData.duration,
-        type: formData.type,
-        questionList: questionList,
-        userEmail: user.email,
-        interview_id: interview_id,
-      };
-
-      const payloadSize = JSON.stringify(payload).length;
       console.log('Creating interview with data:', {
         jobPosition: formData.jobPosition,
         jobDescription: formData.jobDescription?.substring(0, 100) + '...',
@@ -162,100 +129,45 @@ function QuestionList({ formData, onCreateLink }) {
         userEmail: user.email,
         questionCount: questionList.length,
         interview_id: interview_id,
-        payloadSizeKB: Math.round(payloadSize / 1024),
         questionListSample: questionList.slice(0, 2)
       });
 
-      // Check network connectivity first
-      if (!navigator.onLine) {
-        throw new Error('No internet connection. Please check your network and try again.');
-      }
-
-      // Test Supabase connectivity with a simple query
-      try {
-        console.log('Testing Supabase connectivity...');
-        await supabase.from('Interviews').select('count').limit(1);
-        console.log('✅ Supabase connectivity confirmed');
-      } catch (connectivityError) {
-        console.error('❌ Supabase connectivity test failed:', connectivityError);
-        throw new Error('Unable to connect to database. Please try again.');
-      }
-
       console.log('Starting Supabase insert operation...');
 
-      // Retry logic for database operations
-      const maxRetries = 3;
-      let lastError = null;
+      // Create the Supabase operation
+      const supabaseOperation = supabase
+        .from('Interviews')
+        .insert([{
+          jobPosition: formData.jobPosition,
+          jobDescription: formData.jobDescription,
+          duration: formData.duration,
+          type: formData.type,
+          questionList: questionList,
+          userEmail: user.email,
+          interview_id: interview_id,
+        }])
+        .select();
 
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
-        try {
-          console.log(`Attempt ${attempt}/${maxRetries} to create interview...`);
+      // Create a timeout promise
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Supabase operation timeout after 8 seconds'));
+        }, 8000);
+      });
 
-          const { data, error } = await supabase
-            .from('Interviews')
-            .insert([{
-              jobPosition: formData.jobPosition,
-              jobDescription: formData.jobDescription,
-              duration: formData.duration,
-              type: formData.type,
-              questionList: questionList,
-              userEmail: user.email,
-              interview_id: interview_id,
-            }])
-            .select();
+      // Race between the operation and timeout
+      const { data, error } = await Promise.race([supabaseOperation, timeoutPromise]);
 
-          if (error) {
-            throw error;
-          }
-
-          console.log('✅ Supabase operation completed successfully');
-          // If successful, break out of retry loop
-          var finalData = data;
-          break;
-
-        } catch (error) {
-          lastError = error;
-          console.error(`❌ Attempt ${attempt} failed:`, error);
-
-          if (attempt < maxRetries) {
-            console.log(`Retrying in ${attempt * 1000}ms...`);
-            await new Promise(resolve => setTimeout(resolve, attempt * 1000));
-          }
-        }
-      }
-
-      // If all retries failed, try with simplified payload
-      if (lastError && !finalData) {
-        console.log('🔄 Trying with simplified payload...');
-        try {
-          const { data, error } = await supabase
-            .from('Interviews')
-            .insert([{
-              jobPosition: formData.jobPosition,
-              jobDescription: formData.jobDescription?.substring(0, 500), // Truncate description
-              duration: formData.duration,
-              type: Array.isArray(formData.type) ? formData.type.slice(0, 3) : formData.type, // Limit types
-              questionList: questionList.slice(0, 10), // Limit questions
-              userEmail: user.email,
-              interview_id: interview_id,
-            }])
-            .select();
-
-          if (error) {
-            throw error;
-          }
-
-          console.log('✅ Interview created with simplified payload');
-          finalData = data;
-        } catch (simplifiedError) {
-          console.error('❌ Even simplified payload failed:', simplifiedError);
-          throw lastError; // Throw original error
-        }
-      }
+      console.log('Supabase operation completed');
 
       clearTimeout(timeoutId);
 
-      console.log('✅ Interview created successfully:', finalData);
+      if (error) {
+        console.error('❌ Supabase error:', error);
+        throw error;
+      }
+
+      console.log('✅ Interview created successfully:', data);
       toast.success('Interview created successfully!');
 
       // Trigger state updates across the app
@@ -272,23 +184,7 @@ function QuestionList({ formData, onCreateLink }) {
     } catch (error) {
       clearTimeout(timeoutId);
       console.error('❌ Error creating interview:', error);
-
-      // Provide specific error messages based on error type
-      let errorMessage = 'Failed to create interview. Please try again.';
-
-      if (error.message?.includes('timeout')) {
-        errorMessage = 'Request timed out. Please check your internet connection and try again.';
-      } else if (error.message?.includes('network') || error.message?.includes('fetch')) {
-        errorMessage = 'Network error. Please check your internet connection.';
-      } else if (error.message?.includes('No internet connection')) {
-        errorMessage = error.message;
-      } else if (error.code === 'PGRST116') {
-        errorMessage = 'Database error. Please try again in a few moments.';
-      } else if (error.message?.includes('JWT')) {
-        errorMessage = 'Session expired. Please refresh the page and try again.';
-      }
-
-      toast.error(errorMessage);
+      toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);
       handleFinish.isRunning = false;
