@@ -40,16 +40,10 @@ function DashBoardProviderContent({ children }) {
     }
   }, [user, router]);
 
-  // Show loading only briefly while determining auth state
-  if (user === undefined) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
+  // Don't show loading screen - let the app render immediately
+  if (user === null) {
+    // User is not authenticated, redirect will happen in useEffect
+    return null;
   }
 
   const handleLogout = async () => {
@@ -149,7 +143,7 @@ function DashBoardProviderContent({ children }) {
 
 function DashBoardProvider({ children }) {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div></div>}>
       <DashBoardProviderContent>{children}</DashBoardProviderContent>
     </Suspense>
   );

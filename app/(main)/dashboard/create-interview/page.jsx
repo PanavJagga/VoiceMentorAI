@@ -14,8 +14,6 @@ function CreateInterviewContent() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [interviewId,setInterviewId]=useState();
-  const [isLoading, setIsLoading] = useState(true);
-  const [showResetOption, setShowResetOption] = useState(false);
 
   const [formData, setFormData] = useState({
     jobPosition: "",
@@ -49,7 +47,6 @@ function CreateInterviewContent() {
       });
       setInterviewId(null);
     }
-    setIsLoading(false);
   }, [searchParams]);
 
   // No auto-saving - users should start fresh each time
@@ -78,54 +75,9 @@ function CreateInterviewContent() {
 
 
 
-  // Add timeout to show reset option if loading takes too long
-  useEffect(() => {
-    if (isLoading) {
-      const timer = setTimeout(() => {
-        setShowResetOption(true);
-      }, 5000); // Show reset option after 5 seconds
-      return () => clearTimeout(timer);
-    }
-  }, [isLoading]);
 
-  const handleReset = () => {
-    console.log('Resetting interview creation...');
-    // Clear any saved data
-    localStorage.removeItem('interviewFormData');
-    localStorage.removeItem('interviewStep');
-    localStorage.removeItem('tempInterviewId');
 
-    setStep(1);
-    setInterviewId(null);
-    setIsLoading(false);
-    setShowResetOption(false);
-    setFormData({
-      jobPosition: "",
-      jobDescription: "",
-      duration: "",
-      type: [],
-    });
-  };
-
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen w-full bg-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 mb-4">Loading interview setup...</p>
-          {showResetOption && (
-            <button
-              onClick={handleReset}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-            >
-              Reset & Start Over
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
+  // Remove loading state - render immediately
 
   return (
     <div className="min-h-screen w-full bg-purple-50">
@@ -196,7 +148,7 @@ function CreateInterviewContent() {
 
 function CreateInterview() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div></div>}>
       <CreateInterviewContent />
     </Suspense>
   );
