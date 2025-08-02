@@ -11,9 +11,9 @@ import { supabase } from '@/lib/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@/app/provider';
 import { useCredits } from '@/hooks/useCredits';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-function QuestionList({ formData, onCreateLink }) {
+function QuestionList({ formData }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
@@ -21,20 +21,18 @@ function QuestionList({ formData, onCreateLink }) {
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
   const isCreatingInterview = useRef(false);
+  const router = useRouter();
 
   const generateQuestionList = async () => {
     setLoading(true);
 
     // Add timeout to prevent infinite loading
     const timeoutId = setTimeout(() => {
-      console.log('Question generation timeout');
       setLoading(false);
       toast.error('Request timed out. Please try again.');
     }, 30000); // 30 seconds timeout
 
     try {
-      console.log('Generating questions for:', formData.jobPosition);
-
       const response = await axios.post('/api/ai-model', {
         ...formData,
       });
@@ -42,8 +40,6 @@ function QuestionList({ formData, onCreateLink }) {
       clearTimeout(timeoutId);
 
       const rawText = response.data.raw;
-      console.log('✅ Raw from Gemini:', rawText);
-
       const cleaned = rawText.replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(cleaned);
 
@@ -51,11 +47,9 @@ function QuestionList({ formData, onCreateLink }) {
         new Map(parsed.interviewQuestions.map((q) => [q.question, q])).values()
       );
 
-      console.log('✅ Generated questions:', uniqueQuestions.length);
       setQuestionList(uniqueQuestions);
     } catch (error) {
       clearTimeout(timeoutId);
-      console.error('❌ Error parsing response:', error);
       toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
@@ -87,7 +81,6 @@ function QuestionList({ formData, onCreateLink }) {
   const handleFinish = async () => {
     // Prevent multiple simultaneous calls
     if (saveLoading || isCreatingInterview.current) {
-      console.log('Interview creation already in progress');
       return;
     }
 
@@ -106,26 +99,12 @@ function QuestionList({ formData, onCreateLink }) {
       return;
     }
 
-    console.log('🚀 Starting interview creation...');
     isCreatingInterview.current = true;
     setSaveLoading(true);
 
     const interview_id = uuidv4();
 
     try {
-      console.log('Creating interview with data:', {
-        jobPosition: formData.jobPosition,
-        jobDescription: formData.jobDescription?.substring(0, 100) + '...',
-        duration: formData.duration,
-        type: formData.type,
-        userEmail: user.email,
-        questionCount: questionList.length,
-        interview_id: interview_id,
-        questionListSample: questionList.slice(0, 2)
-      });
-
-      console.log('Starting Supabase insert operation...');
-
       // Create the interview in database
       const { data, error } = await supabase
         .from('Interviews')
@@ -141,35 +120,17 @@ function QuestionList({ formData, onCreateLink }) {
         .select();
 
       if (error) {
-        console.error('❌ Supabase error:', error);
         throw error;
       }
 
-      console.log('✅ Interview created successfully:', data);
       toast.success('Interview created successfully!');
 
-      // Trigger state updates across the app
-      try {
-        // Refresh credits immediately
-        refreshCredits();
+      // Refresh credits
+      refreshCredits();
 
-        // Signal other components to refresh
-        localStorage.setItem('interviewCreated', Date.now().toString());
-        localStorage.setItem('dashboardRefresh', Date.now().toString());
-
-        // Trigger storage events for cross-tab communication
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: 'interviewCreated',
-          newValue: Date.now().toString()
-        }));
-      } catch (storageError) {
-        console.warn('Storage update failed:', storageError);
-      }
-
-      console.log('📋 Calling onCreateLink...');
-      onCreateLink(interview_id);
+      // Redirect to interview link page
+      router.push(`/dashboard/create-interview?interview_id=${interview_id}&step=3`);
     } catch (error) {
-      console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
       setSaveLoading(false);

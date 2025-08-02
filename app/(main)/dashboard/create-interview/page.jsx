@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Progress } from "@/components/ui/progress";
 import React, { useState, useEffect, Suspense } from "react";
 import FormContainer from "./_components/FormContainer";
@@ -11,6 +11,7 @@ import InterviewLink from "./_components/InterviewLink";
 
 function CreateInterviewContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [interviewId,setInterviewId]=useState();
   const [isLoading, setIsLoading] = useState(true);
@@ -23,28 +24,33 @@ function CreateInterviewContent() {
     type: [],
   });
 
-  // Initialize with fresh state - no auto-loading of saved data
+  // Initialize with fresh state or handle URL parameters
   useEffect(() => {
-    console.log('Initializing create interview page with fresh state');
+    const urlStep = searchParams.get('step');
+    const urlInterviewId = searchParams.get('interview_id');
 
-    // Always start fresh - clear any old saved data
-    localStorage.removeItem('interviewFormData');
-    localStorage.removeItem('interviewStep');
-    localStorage.removeItem('tempInterviewId');
+    if (urlStep === '3' && urlInterviewId) {
+      // Coming from redirect after interview creation
+      setStep(3);
+      setInterviewId(urlInterviewId);
+    } else {
+      // Always start fresh - clear any old saved data
+      localStorage.removeItem('interviewFormData');
+      localStorage.removeItem('interviewStep');
+      localStorage.removeItem('tempInterviewId');
 
-    // Set initial state
-    setStep(1);
-    setFormData({
-      jobPosition: "",
-      jobDescription: "",
-      duration: "",
-      type: [],
-    });
-    setInterviewId(null);
+      // Set initial state
+      setStep(1);
+      setFormData({
+        jobPosition: "",
+        jobDescription: "",
+        duration: "",
+        type: [],
+      });
+      setInterviewId(null);
+    }
     setIsLoading(false);
-
-    console.log('Initialized with step 1 and empty form data');
-  }, []);
+  }, [searchParams]);
 
   // No auto-saving - users should start fresh each time
 
@@ -66,23 +72,7 @@ function CreateInterviewContent() {
     setStep(step + 1);
   };
 
-  useEffect(() => {
-    console.log("FormData updated:", formData);
-  }, [formData]);
 
-  useEffect(() => {
-    console.log("Step changed to:", step);
-  }, [step]);
-
-  const onCreateLink = (interview_id) => {
-    console.log('📋 onCreateLink called with interview_id:', interview_id);
-    console.log('📋 Current step before update:', step);
-
-    setInterviewId(interview_id);
-    setStep(3);
-
-    console.log('📋 Step updated to 3, interviewId set');
-  }
 
 
 
@@ -193,7 +183,7 @@ function CreateInterviewContent() {
                 GoToNext={onGoToNext}
               />
             ) : step === 2 && formData.jobPosition && formData.jobDescription ? (
-              <QuestionList formData={formData} onCreateLink={(interview_id)=>onCreateLink(interview_id)} />
+              <QuestionList formData={formData} />
             ) : step === 3 ? (
               <InterviewLink interview_id={interviewId} formData={formData} />
             ) : null}
