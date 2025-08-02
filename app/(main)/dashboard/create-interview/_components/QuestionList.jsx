@@ -82,12 +82,7 @@ function QuestionList({ formData, onCreateLink }) {
     };
   }, []);
 
-  // Test function to bypass database
-  const handleTestFinish = () => {
-    console.log('🧪 Test finish called - bypassing database');
-    const test_interview_id = 'test-' + Date.now();
-    onCreateLink(test_interview_id);
-  };
+
 
   const handleFinish = async () => {
     // Prevent multiple simultaneous calls
@@ -283,15 +278,6 @@ function QuestionList({ formData, onCreateLink }) {
               {saveLoading ? 'Creating Interview...' :
                (!isPremium && userCredits <= 0) ? 'No Credits Available' :
                'Finish & Create Interview'}
-            </Button>
-
-            {/* Test Button - for debugging */}
-            <Button
-              onClick={handleTestFinish}
-              variant="outline"
-              className="w-full mt-3 border-blue-300 text-blue-600 hover:bg-blue-50"
-            >
-              🧪 Test Skip Database (Debug)
             </Button>
 
             {/* Reset Button - appears when stuck loading */}

@@ -23,67 +23,30 @@ function CreateInterviewContent() {
     type: [],
   });
 
-  // Load saved data on component mount
+  // Initialize with fresh state - no auto-loading of saved data
   useEffect(() => {
-    const loadSavedData = () => {
-      try {
-        console.log('Loading saved interview data...');
-        const savedData = localStorage.getItem('interviewFormData');
-        const savedStep = localStorage.getItem('interviewStep');
-        const savedInterviewId = localStorage.getItem('tempInterviewId');
+    console.log('Initializing create interview page with fresh state');
 
-        if (savedData) {
-          const parsedData = JSON.parse(savedData);
-          console.log('Loaded saved form data:', parsedData);
-          setFormData(parsedData);
-        }
+    // Always start fresh - clear any old saved data
+    localStorage.removeItem('interviewFormData');
+    localStorage.removeItem('interviewStep');
+    localStorage.removeItem('tempInterviewId');
 
-        if (savedStep && !isNaN(parseInt(savedStep))) {
-          const stepNumber = parseInt(savedStep);
-          console.log('Loaded saved step:', stepNumber);
-          setStep(stepNumber);
-        } else {
-          console.log('No valid saved step, defaulting to step 1');
-          setStep(1);
-        }
+    // Set initial state
+    setStep(1);
+    setFormData({
+      jobPosition: "",
+      jobDescription: "",
+      duration: "",
+      type: [],
+    });
+    setInterviewId(null);
+    setIsLoading(false);
 
-        if (savedInterviewId) {
-          console.log('Loaded saved interview ID:', savedInterviewId);
-          setInterviewId(savedInterviewId);
-        }
-      } catch (error) {
-        console.error('Error loading saved data:', error);
-        // Reset to step 1 if there's an error
-        setStep(1);
-        setFormData({
-          jobPosition: "",
-          jobDescription: "",
-          duration: "",
-          type: [],
-        });
-      } finally {
-        console.log('Finished loading, setting isLoading to false');
-        setIsLoading(false);
-      }
-    };
-
-    // Add a small delay to ensure DOM is ready
-    const timer = setTimeout(loadSavedData, 100);
-    return () => clearTimeout(timer);
+    console.log('Initialized with step 1 and empty form data');
   }, []);
 
-  // Save data whenever it changes
-  useEffect(() => {
-    if (!isLoading) {
-      localStorage.setItem('interviewFormData', JSON.stringify(formData));
-    }
-  }, [formData, isLoading]);
-
-  useEffect(() => {
-    if (!isLoading) {
-      localStorage.setItem('interviewStep', step.toString());
-    }
-  }, [step, isLoading]);
+  // No auto-saving - users should start fresh each time
 
   const onHandleInputChange = (field, value) => {
     setFormData((prev) => ({
@@ -118,28 +81,12 @@ function CreateInterviewContent() {
     setInterviewId(interview_id);
     setStep(3);
 
-    // Save the interview ID
-    localStorage.setItem('tempInterviewId', interview_id);
-
     console.log('📋 Step updated to 3, interviewId set');
   }
 
-  // Clean up function to clear saved data
-  const clearSavedData = () => {
-    localStorage.removeItem('interviewFormData');
-    localStorage.removeItem('interviewStep');
-    localStorage.removeItem('tempInterviewId');
-  }
 
-  // Add cleanup when component unmounts or when going back to dashboard
-  useEffect(() => {
-    return () => {
-      // Only clear if we're at step 3 (interview created successfully)
-      if (step === 3) {
-        clearSavedData();
-      }
-    };
-  }, [step]);
+
+
 
   // Add timeout to show reset option if loading takes too long
   useEffect(() => {
@@ -153,7 +100,11 @@ function CreateInterviewContent() {
 
   const handleReset = () => {
     console.log('Resetting interview creation...');
-    clearSavedData();
+    // Clear any saved data
+    localStorage.removeItem('interviewFormData');
+    localStorage.removeItem('interviewStep');
+    localStorage.removeItem('tempInterviewId');
+
     setStep(1);
     setInterviewId(null);
     setIsLoading(false);
