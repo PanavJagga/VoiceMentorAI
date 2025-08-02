@@ -48,17 +48,6 @@ function CreditsDisplay() {
     }
   };
 
-  // Add timeout for loading state
-  React.useEffect(() => {
-    if (loading) {
-      const timer = setTimeout(() => {
-        console.log('Credits loading timeout - forcing refresh');
-        refreshCredits();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [loading, refreshCredits]);
-
   if (loading) {
     return (
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 animate-pulse">

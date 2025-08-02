@@ -30,29 +30,15 @@ function StartInterviewPage() {
   }, [conversationHistory]);
 
   useEffect(() => {
-    console.log('Interview info in start page:', interviewInfo);
-
-    // If no interview info after 5 seconds, redirect back
-    const timeoutId = setTimeout(() => {
-      if (!interviewInfo) {
-        console.log('No interview info found, redirecting back...');
-        toast.error('Interview data not found. Please try again.');
-        router.replace(`/interview/${interview_id}`);
-      }
-    }, 5000);
-
     if (
       interviewInfo?.questionList &&
       interviewInfo.questionList.length > 0 &&
       !hasStartedRef.current
     ) {
-      clearTimeout(timeoutId);
       hasStartedRef.current = true;
       startCall();
     }
-
-    return () => clearTimeout(timeoutId);
-  }, [interviewInfo, interview_id, router]);
+  }, [interviewInfo]);
 
   const startCall = () => {
     const questions = interviewInfo?.questionList;
@@ -86,30 +72,11 @@ function StartInterviewPage() {
 
   const GenerateFeedback = async () => {
     setLoading(true);
-
-    // Add timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      console.log('Feedback generation timeout');
-      setLoading(false);
-      toast.error('Feedback generation timed out. Please try again.');
-    }, 60000); // 60 seconds timeout
-
     try {
-      console.log('Generating feedback for interview:', interview_id);
       const currentConversation = conversationHistoryRef.current;
-
-      if (!currentConversation || currentConversation.length === 0) {
-        clearTimeout(timeoutId);
-        toast.error('No conversation data available for feedback.');
-        setLoading(false);
-        return;
-      }
-
       const result = await axios.post('/api/ai-feedback', {
         conversation: currentConversation,
       });
-
-      clearTimeout(timeoutId);
 
       const content = result.data.content;
       const FINAL_CONTENT = content.replace(/```json/g, '').replace(/```/g, '');
@@ -124,14 +91,13 @@ function StartInterviewPage() {
         return;
       }
 
-      console.log('Saving feedback to database...');
       const { data, error } = await supabase
         .from('interview-feedback')
         .insert([{
           userName: interviewInfo?.userName,
           userEmail: interviewInfo?.userEmail,
           interview_id: interview_id,
-          feedback: feedbackData,
+          feedback: feedbackData, // The entire JSON object from the AI is stored here
         }])
         .select();
 
@@ -144,7 +110,6 @@ function StartInterviewPage() {
       }
 
     } catch (err) {
-      clearTimeout(timeoutId);
       console.error('❌ Error generating or saving feedback:', err);
       toast.error('An error occurred during the feedback process.');
     } finally {
@@ -203,19 +168,6 @@ function StartInterviewPage() {
        vapi.off('message', handleMessage);
      };
   }, []);
-
-  // Show loading state if no interview info
-  if (!interviewInfo) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ minHeight: '100vh', minHeight: '100dvh' }}>
-        <div className="text-center">
-          <Loader2Icon className="w-8 h-8 animate-spin mx-auto mb-4 text-purple-600" />
-          <p className="text-gray-600">Loading interview data...</p>
-          <p className="text-sm text-gray-500 mt-2">If this takes too long, you'll be redirected back</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8" style={{ minHeight: '100vh', minHeight: '100dvh' }}>

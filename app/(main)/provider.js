@@ -15,6 +15,7 @@ function DashBoardProviderContent({ children }) {
   const step = searchParams.get('step');
   const router = useRouter();
   const { user } = useUser();
+  const [isLoading, setIsLoading] = useState(true);
 
   const isCreateInterviewPage = pathname === '/dashboard/create-interview';
   const shouldShowWelcome = !(isCreateInterviewPage && step === '3');
@@ -22,82 +23,76 @@ function DashBoardProviderContent({ children }) {
 
   // Redirect to landing page if user is not authenticated
   useEffect(() => {
-    // Clear any problematic flags and interview-related state
-    sessionStorage.removeItem('navigationInterrupted');
-    sessionStorage.removeItem('mockFeedback');
-
     // Check if user just logged out
     const justLoggedOut = sessionStorage.getItem('justLoggedOut');
     if (justLoggedOut) {
       sessionStorage.removeItem('justLoggedOut');
+      setIsLoading(false);
       router.push('/');
       return;
+    }
+
+    // Wait for user state to be determined
+    if (user === undefined) {
+      return; // Still loading
     }
 
     if (user === null) {
+      setIsLoading(false);
       router.push('/');
       return;
     }
+
+    // User is authenticated
+    setIsLoading(false);
   }, [user, router]);
 
-  // Don't show loading screen - let the app render immediately
-  if (user === null) {
-    // User is not authenticated, redirect will happen in useEffect
-    return null;
+  // Show loading while determining auth state
+  if (isLoading || user === undefined) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
   const handleLogout = async () => {
+    console.log('Dashboard logout clicked');
     try {
       // Set flag first to prevent race conditions
       sessionStorage.setItem('justLoggedOut', 'true');
 
-      // Sign out from Supabase with retry mechanism
-      let retryCount = 0;
-      const maxRetries = 3;
-
-      while (retryCount < maxRetries) {
-        try {
-          const { error } = await supabase.auth.signOut();
-          if (!error) break;
-
-          if (retryCount === maxRetries - 1) {
-            throw error;
-          }
-          retryCount++;
-          await new Promise(resolve => setTimeout(resolve, 500));
-        } catch (err) {
-          if (retryCount === maxRetries - 1) {
-            throw err;
-          }
-          retryCount++;
-        }
+      // Sign out from Supabase
+      console.log('Calling supabase.auth.signOut()');
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error('Logout error:', error);
+        sessionStorage.removeItem('justLoggedOut');
+        toast.error('Failed to log out. Please try again.');
+        return;
       }
+      console.log('Supabase signOut successful');
 
-      // Clear all session/local storage
+      // Clear all session/local storage except the logout flag
+      const logoutFlag = sessionStorage.getItem('justLoggedOut');
       sessionStorage.clear();
       localStorage.clear();
-      sessionStorage.setItem('justLoggedOut', 'true');
+      sessionStorage.setItem('justLoggedOut', logoutFlag);
 
       // Show success message
       toast.success('Logged out successfully!');
 
-      // Force redirect to home page
+      // Force redirect to home page using window.location
       window.location.href = '/';
 
     } catch (error) {
-      console.error('Logout error:', error);
-
-      // Force logout even if Supabase fails
-      sessionStorage.clear();
-      localStorage.clear();
-      sessionStorage.setItem('justLoggedOut', 'true');
-
-      toast.success('Logged out successfully!');
-      window.location.href = '/';
+      console.error('Unexpected logout error:', error);
+      toast.error('An error occurred during logout.');
     }
   };
-
-
 
   // All pages now render without sidebar - full screen
   return (
@@ -105,14 +100,7 @@ function DashBoardProviderContent({ children }) {
       {/* Top Header with VoiceMentorAI Title */}
       <div className="w-full bg-white/90 backdrop-blur-sm border-b border-gray-200 shadow-sm sticky top-0 z-50">
         <div className="w-full px-4 py-3 flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-block"
-            onClick={() => {
-              // Set flag to allow logged-in users to stay on landing page
-              sessionStorage.setItem('fromDashboard', 'true');
-            }}
-          >
+          <Link href="/" className="inline-block">
             <span className="text-2xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity duration-200" style={{ color: '#8b5cf6' }}>
               VoiceMentorAI
             </span>
@@ -143,7 +131,7 @@ function DashBoardProviderContent({ children }) {
 
 function DashBoardProvider({ children }) {
   return (
-    <Suspense fallback={<div></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
       <DashBoardProviderContent>{children}</DashBoardProviderContent>
     </Suspense>
   );

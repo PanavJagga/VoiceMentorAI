@@ -28,31 +28,49 @@ const mockConversation = [
 ];
 
 function TestFeedbackPage() {
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleGenerateAndRedirect = async () => {
-    // Redirect immediately
-    router.push('/interview/test-mock-id/completed');
+    setLoading(true);
+    toast.info("Sending mock conversation to AI for feedback...");
 
-    // Generate feedback in background
     try {
+      // 2. CALL YOUR REAL AI API ROUTE
       const result = await axios.post('/api/ai-feedback', {
         conversation: mockConversation,
       });
 
       const content = result.data.content;
+      // Clean up potential JSON markdown
       const FINAL_CONTENT = content.replace(/```json/g, '').replace(/```/g, '');
-
+      
       let feedbackData;
       try {
         feedbackData = JSON.parse(FINAL_CONTENT);
-        console.log("✅ AI Generated Feedback:", feedbackData);
-        sessionStorage.setItem('mockFeedback', JSON.stringify(feedbackData));
       } catch (parseError) {
         console.error('❌ Error parsing JSON feedback from AI:', parseError);
+        toast.error('The AI returned invalid feedback. Check the console.');
+        setLoading(false);
+        return;
       }
+      
+      // Log the feedback to the console as requested
+      console.log("✅ AI Generated Feedback:", feedbackData);
+      toast.success("Feedback received from AI!");
+
+      // 3. STORE FEEDBACK IN TEMPORARY SESSION STORAGE
+      // This is how we'll pass it to the next page without a database.
+      sessionStorage.setItem('mockFeedback', JSON.stringify(feedbackData));
+
+      // 4. REDIRECT TO THE COMPLETED PAGE
+      // We use a placeholder ID since we aren't saving to the DB.
+      router.push('/interview/test-mock-id/completed');
+
     } catch (err) {
       console.error('❌ Error calling API:', err);
+      toast.error('Failed to get feedback from the AI service.');
+      setLoading(false);
     }
   };
 
@@ -67,10 +85,15 @@ function TestFeedbackPage() {
         
         <Button
           onClick={handleGenerateAndRedirect}
+          disabled={loading}
           className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg text-lg"
           size="lg"
         >
-          Generate & View Report
+          {loading ? (
+            <Loader2Icon className="mr-2 h-5 w-5 animate-spin" />
+          ) : (
+            'Generate & View Report'
+          )}
         </Button>
       </div>
     </div>

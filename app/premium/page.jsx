@@ -12,6 +12,7 @@ import Footer from '@/components/Footer';
 
 function PremiumPage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const { user } = useUser();
 
@@ -337,10 +338,10 @@ function PremiumPage() {
 
             <Button
               onClick={handleRazorpayPayment}
-              disabled={!razorpayLoaded}
+              disabled={loading || !razorpayLoaded}
               className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-base font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {!razorpayLoaded ? 'Loading Payment System...' : 'Upgrade Now with Razorpay'}
+              {loading ? 'Processing...' : !razorpayLoaded ? 'Loading Payment System...' : 'Upgrade Now with Razorpay'}
             </Button>
           </CardContent>
         </Card>

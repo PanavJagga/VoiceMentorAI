@@ -1,7 +1,8 @@
 'use client';
 
 import axios from 'axios';
-import { Loader2Icon, Crown, CreditCard, RefreshCw } from 'lucide-react';
+import { Loader2Icon, Crown, CreditCard } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -10,36 +11,27 @@ import { supabase } from '@/lib/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@/app/provider';
 import { useCredits } from '@/hooks/useCredits';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-function QuestionList({ formData }) {
-  const [loading, setLoading] = useState(false);
+function QuestionList({ formData, onCreateLink }) {
+  const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
-  const [error, setError] = useState(null);
-  const [isCreating, setIsCreating] = useState(false);
   const { user } = useUser();
   const { userCredits, isPremium, refreshCredits, canCreateInterview } = useCredits();
+  const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
-  const router = useRouter();
+  const isCreatingInterview = useRef(false);
 
   const generateQuestionList = async () => {
     setLoading(true);
-    setError(null);
-
-    const timeoutId = setTimeout(() => {
-      setLoading(false);
-      setError('Request timed out. Please try again.');
-    }, 30000);
-
     try {
       const response = await axios.post('/api/ai-model', {
         ...formData,
       });
 
-      clearTimeout(timeoutId);
-
       const rawText = response.data.raw;
+      console.log('✅ Raw from Gemini:', rawText);
+
       const cleaned = rawText.replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(cleaned);
 
@@ -48,22 +40,12 @@ function QuestionList({ formData }) {
       );
 
       setQuestionList(uniqueQuestions);
-      setError(null);
     } catch (error) {
-      clearTimeout(timeoutId);
-      console.error('Question generation error:', error);
-      setError('Failed to generate questions. Please try again.');
-      setQuestionList([]);
+      console.error('❌ Error parsing response:', error);
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
-  };
-
-  const resetAndRetry = () => {
-    setError(null);
-    setQuestionList([]);
-    isMountedAndCalled.current = false;
-    generateQuestionList();
   };
 
 
@@ -79,11 +61,16 @@ function QuestionList({ formData }) {
     }
   }, [formData]);
 
-
-
-
+  // Cleanup effect to reset flags on unmount
+  useEffect(() => {
+    return () => {
+      isCreatingInterview.current = false;
+    };
+  }, []);
 
   const handleFinish = async () => {
+    if (saveLoading) return;
+
     if (!user?.email) {
       toast.error('Please log in to create an interview');
       return;
@@ -99,12 +86,11 @@ function QuestionList({ formData }) {
       return;
     }
 
-    setIsCreating(true);
+    setSaveLoading(true);
     const interview_id = uuidv4();
 
     try {
-      // Create interview first
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('Interviews')
         .insert([{
           jobPosition: formData.jobPosition,
@@ -114,22 +100,19 @@ function QuestionList({ formData }) {
           questionList: questionList,
           userEmail: user.email,
           interview_id: interview_id,
-        }]);
+        }])
+        .select();
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      // Refresh credits
-      refreshCredits();
-
-      // Show success and redirect
       toast.success('Interview created successfully!');
-      router.push(`/dashboard/create-interview?interview_id=${interview_id}&step=3`);
+      refreshCredits();
+      onCreateLink(interview_id);
     } catch (error) {
-      console.error('Interview creation error:', error);
+      console.error('Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
-      setIsCreating(false);
+    } finally {
+      setSaveLoading(false);
     }
   };
 
@@ -161,25 +144,6 @@ function QuestionList({ formData }) {
                 <span className="text-sm text-gray-500 ml-2">This may take a few moments...</span>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {error && !loading && (
-        <div className="bg-white/90 backdrop-blur-sm border border-red-200 rounded-2xl p-6 lg:p-8 shadow-xl">
-          <div className="text-center">
-            <div className="flex items-center justify-center w-16 h-16 bg-red-100 rounded-2xl mx-auto mb-4">
-              <RefreshCw className="h-8 w-8 text-red-600" />
-            </div>
-            <h2 className="text-xl lg:text-2xl font-bold text-gray-900 mb-2">Something went wrong</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
-            <Button
-              onClick={resetAndRetry}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl"
-            >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Reset & Try Again
-            </Button>
           </div>
         </div>
       )}
@@ -232,22 +196,14 @@ function QuestionList({ formData }) {
             {/* Finish Button */}
             <Button
               onClick={() => handleFinish()}
-              disabled={(!isPremium && userCredits <= 0) || isCreating}
+              disabled={saveLoading || (!isPremium && userCredits <= 0)}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isCreating ? (
-                <>
-                  <Loader2Icon className="animate-spin h-5 w-5 mr-2" />
-                  Creating Interview...
-                </>
-              ) : (!isPremium && userCredits <= 0) ? (
-                'No Credits Available'
-              ) : (
-                'Finish & Create Interview'
-              )}
+              {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
+              {saveLoading ? 'Creating Interview...' :
+               (!isPremium && userCredits <= 0) ? 'No Credits Available' :
+               'Finish & Create Interview'}
             </Button>
-
-
 
             {!isPremium && userCredits <= 0 && (
               <div className="mt-4 text-center">

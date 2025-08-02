@@ -122,7 +122,7 @@ function InterviewCard({ interview }) {
             </Link>
           )}
 
-          <Link href={`/interview/${interview.interview_id}`} target="_blank" rel="noopener noreferrer">
+          <Link href={`/interview/${interview.interview_id}`}>
             <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg w-full sm:w-auto text-sm">
               <span className="mr-2">{hasReport ? 'Start New' : 'Start Interview'}</span>
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />

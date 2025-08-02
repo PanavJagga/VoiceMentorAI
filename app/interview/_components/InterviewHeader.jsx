@@ -12,49 +12,26 @@ function InterviewHeader() {
 
     const handleLogout = async () => {
         try {
-            // Sign out from Supabase with retry
-            let retryCount = 0;
-            const maxRetries = 3;
-
-            while (retryCount < maxRetries) {
-                try {
-                    const { error } = await supabase.auth.signOut();
-                    if (!error) break;
-
-                    if (retryCount === maxRetries - 1) {
-                        throw error;
-                    }
-                    retryCount++;
-                    await new Promise(resolve => setTimeout(resolve, 500));
-                } catch (err) {
-                    if (retryCount === maxRetries - 1) {
-                        throw err;
-                    }
-                    retryCount++;
-                }
+            // Sign out from Supabase
+            const { error } = await supabase.auth.signOut();
+            if (error) {
+                console.error('Logout error:', error);
+                toast.error('Failed to log out. Please try again.');
+                return;
             }
 
-            // Clear all data and set logout flag
-            sessionStorage.clear();
-            localStorage.clear();
+            // Set flag to prevent auto-redirect to dashboard
             sessionStorage.setItem('justLoggedOut', 'true');
 
             // Show success message
             toast.success('Logged out successfully!');
 
-            // Force redirect to home page
+            // Force redirect to home page using window.location
             window.location.href = '/';
 
         } catch (error) {
-            console.error('Logout error:', error);
-
-            // Force logout even if Supabase fails
-            sessionStorage.clear();
-            localStorage.clear();
-            sessionStorage.setItem('justLoggedOut', 'true');
-
-            toast.success('Logged out successfully!');
-            window.location.href = '/';
+            console.error('Unexpected logout error:', error);
+            toast.error('An error occurred during logout.');
         }
     };
 

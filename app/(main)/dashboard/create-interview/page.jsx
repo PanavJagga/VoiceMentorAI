@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Progress } from "@/components/ui/progress";
 import React, { useState, useEffect, Suspense } from "react";
 import FormContainer from "./_components/FormContainer";
@@ -11,45 +11,15 @@ import InterviewLink from "./_components/InterviewLink";
 
 function CreateInterviewContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [interviewId,setInterviewId]=useState();
-
+  
   const [formData, setFormData] = useState({
     jobPosition: "",
     jobDescription: "",
     duration: "",
     type: [],
   });
-
-  // Initialize with fresh state or handle URL parameters
-  useEffect(() => {
-    const urlStep = searchParams.get('step');
-    const urlInterviewId = searchParams.get('interview_id');
-
-    if (urlStep === '3' && urlInterviewId) {
-      // Coming from redirect after interview creation
-      setStep(3);
-      setInterviewId(urlInterviewId);
-    } else {
-      // Always start fresh - clear any old saved data
-      localStorage.removeItem('interviewFormData');
-      localStorage.removeItem('interviewStep');
-      localStorage.removeItem('tempInterviewId');
-
-      // Set initial state
-      setStep(1);
-      setFormData({
-        jobPosition: "",
-        jobDescription: "",
-        duration: "",
-        type: [],
-      });
-      setInterviewId(null);
-    }
-  }, [searchParams]);
-
-  // No auto-saving - users should start fresh each time
 
   const onHandleInputChange = (field, value) => {
     setFormData((prev) => ({
@@ -69,16 +39,15 @@ function CreateInterviewContent() {
     setStep(step + 1);
   };
 
+  useEffect(() => {
+    console.log("FormData updated:", formData);
+  }, [formData]);
 
-
-
-
-
-
-
-
-  // Remove loading state - render immediately
-
+  const onCreateLink = (interview_id) => {
+    setInterviewId(interview_id);
+    setStep(3);
+  }
+  
   return (
     <div className="min-h-screen w-full bg-purple-50">
       <div className="min-h-full w-full p-4 sm:p-6 lg:p-8">
@@ -89,13 +58,7 @@ function CreateInterviewContent() {
             <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 lg:p-8 shadow-xl border border-gray-200 mb-6 lg:mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
                 <div
-                  onClick={() => {
-                    // Clear saved data when going back
-                    localStorage.removeItem('interviewFormData');
-                    localStorage.removeItem('interviewStep');
-                    localStorage.removeItem('tempInterviewId');
-                    router.back();
-                  }}
+                  onClick={() => router.back()}
                   className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300 shadow-lg"
                 >
                   <ArrowLeft className="h-6 w-6 text-white" />
@@ -137,7 +100,7 @@ function CreateInterviewContent() {
                 GoToNext={onGoToNext}
               />
             ) : step === 2 && formData.jobPosition && formData.jobDescription ? (
-              <QuestionList formData={formData} />
+              <QuestionList formData={formData} onCreateLink={(interview_id)=>onCreateLink(interview_id)} />
             ) : step === 3 ? (
               <InterviewLink interview_id={interviewId} formData={formData} />
             ) : null}
@@ -150,7 +113,7 @@ function CreateInterviewContent() {
 
 function CreateInterview() {
   return (
-    <Suspense fallback={<div></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
       <CreateInterviewContent />
     </Suspense>
   );

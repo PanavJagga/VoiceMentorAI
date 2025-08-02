@@ -46,17 +46,7 @@ export default function VoiceMentorAI() {
       return;
     }
 
-
-
-    // Check if user came from dashboard (allow them to stay on landing page)
-    const fromDashboard = sessionStorage.getItem('fromDashboard');
-    if (fromDashboard) {
-      sessionStorage.removeItem('fromDashboard');
-      setAuthLoading(false);
-      return;
-    }
-
-    // Auto-redirect logged-in users only if they didn't come from dashboard
+    // Auto-redirect logged-in users
     if (user?.email) {
       router.push('/dashboard');
       return;
@@ -256,8 +246,8 @@ export default function VoiceMentorAI() {
       `}</style>
 
       {/* Hero Section */}
-      <section id="hero" className="relative w-full overflow-hidden bg-white flex items-center justify-center">
-        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh] mx-auto">
+      <section id="hero" className="relative w-full overflow-hidden bg-white">
+        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh]">
           {/* Pulsating mic icon */}
           <div className="relative flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-[#8b5cf6]/10 animate-pulse-glow">
             <Mic className="z-10 h-8 w-8 md:h-10 md:w-10 text-[#8b5cf6]" />
@@ -276,29 +266,18 @@ export default function VoiceMentorAI() {
               onClick={handleDashboardNavigation}
               className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white w-full sm:w-auto max-w-xs"
             >
-              {user?.email ? (
-                <>
-                  <span className="hidden sm:inline">Go to Dashboard</span>
-                  <span className="sm:hidden">Dashboard</span>
-                </>
-              ) : (
-                <>
-                  <span className="hidden sm:inline">Start Interview Now</span>
-                  <span className="sm:hidden">Start Interview</span>
-                </>
-              )}
+              <span className="hidden sm:inline">Start Interview Now</span>
+              <span className="sm:hidden">Start Interview</span>
               <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
             </Button>
-            {!user?.email && (
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={handleDashboardNavigation}
-                className="w-full sm:w-auto max-w-xs"
-              >
-                Try for Free
-              </Button>
-            )}
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={handleDashboardNavigation}
+              className="w-full sm:w-auto max-w-xs"
+            >
+              Try for Free
+            </Button>
           </div>
         </div>
       </section>

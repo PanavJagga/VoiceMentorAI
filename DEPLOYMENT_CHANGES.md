@@ -1,22 +1,22 @@
-# Deployment Changes for voicementorai.vercel.app
+# Deployment Changes for app.voicementor.ai
 
-This document outlines all the changes made to ensure the application works correctly with the deployed domain `https://voicementorai.vercel.app`.
+This document outlines all the changes made to ensure the application works correctly with the deployed domain `https://app.voicementor.ai`.
 
 ## 🔗 Domain and URL Changes
 
 ### 1. Interview Link Generation
 **File:** `app/(main)/dashboard/create-interview/_components/InterviewLink.jsx`
-- **Changed:** Interview links now always use `https://voicementorai.vercel.app/interview`
+- **Changed:** Interview links now always use `https://app.voicementor.ai/interview`
 - **Impact:** All generated interview links will point to the production domain
 - **Before:** Used `window.location.origin` or environment variables
 - **After:** Hardcoded to production domain for consistency
 
 ### 2. OAuth Redirect URLs
 **File:** `app/auth/page.jsx`
-- **Changed:** Google OAuth and email signup redirects now use `https://voicementorai.vercel.app/auth/callback`
+- **Changed:** Google OAuth and email signup redirects now use `https://app.voicementor.ai/auth/callback`
 - **Impact:** Authentication will always redirect to the production domain
 - **Before:** Used `${window.location.origin}/auth/callback`
-- **After:** Hardcoded to `https://voicementorai.vercel.app/auth/callback`
+- **After:** Hardcoded to `https://app.voicementor.ai/auth/callback`
 
 ## 🔄 Refresh Logic Simplification
 
@@ -87,11 +87,11 @@ RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 
 ### Supabase Configuration
 Ensure your Supabase project has the following redirect URLs configured:
-- `https://voicementorai.vercel.app/auth/callback`
+- `https://app.voicementor.ai/auth/callback`
 
 ### Domain Configuration
-- All interview links will use: `https://voicementorai.vercel.app/interview/{interview_id}`
-- All OAuth redirects will use: `https://voicementorai.vercel.app/auth/callback`
+- All interview links will use: `https://app.voicementor.ai/interview/{interview_id}`
+- All OAuth redirects will use: `https://app.voicementor.ai/auth/callback`
 
 ## 🔧 Latest Fixes (Simplification Update)
 
@@ -150,7 +150,7 @@ Ensure your Supabase project has the following redirect URLs configured:
 2. **Interview Links:**
    - Create an interview
    - Copy the generated link
-   - Verify it uses `https://voicementorai.vercel.app/interview/{id}`
+   - Verify it uses `https://app.voicementor.ai/interview/{id}`
    - Join interview (should not hang on "Joining Interview...")
 
 3. **Authentication:**

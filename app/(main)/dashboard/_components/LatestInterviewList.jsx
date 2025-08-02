@@ -15,91 +15,49 @@ function LatestInterviewList() {
   const router = useRouter();
 
   useEffect(() => {
-    if (user?.email) {
-      console.log('LatestInterviewList: User detected, fetching interviews');
-
-      // Check for dashboard refresh signal
-      const refreshSignal = localStorage.getItem('dashboardRefresh');
-      if (refreshSignal) {
-        localStorage.removeItem('dashboardRefresh');
-      }
-
-      // Immediate fetch for better responsiveness
+    if (user) {
       GetInterviewList();
-    } else if (user === null) {
-      // User is explicitly null (logged out)
-      console.log('LatestInterviewList: No user, clearing list');
-      setInterviewList([]);
     }
-    // If user is undefined, keep current state (still loading)
-  }, [user?.email]);
+  }, [user, pathname]);
 
-  // Refresh when window gains focus or navigation occurs
+  // Refresh when window gains focus
   useEffect(() => {
     const handleFocus = () => {
-      if (user?.email) {
-        console.log('LatestInterviewList: Window focus, refreshing interviews');
+      if (user) {
         GetInterviewList();
       }
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden && user?.email) {
-        console.log('LatestInterviewList: Visibility change, refreshing interviews');
+      if (!document.hidden && user) {
         GetInterviewList();
       }
     };
 
-    const handleStorageChange = (e) => {
-      // Handle storage changes (like interview creation)
-      if ((e.key === 'interviewCreated' || e.key === 'dashboardRefresh') && user?.email) {
-        console.log('LatestInterviewList: Storage event detected:', e.key);
-        // Add small delay to ensure database consistency
-        setTimeout(() => {
-          GetInterviewList();
-        }, 500);
-        localStorage.removeItem(e.key);
-      }
-    };
-
     window.addEventListener('focus', handleFocus);
-    window.addEventListener('storage', handleStorageChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('focus', handleFocus);
-      window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [user?.email]);
+  }, [user]);
 
   const GetInterviewList = async () => {
-    if (!user?.email) {
-      console.log('No user email, setting empty list');
-      setInterviewList([]);
-      return;
-    }
+    if (!user?.email) return;
 
     try {
-      console.log('Fetching interviews for user:', user.email);
-
       const { data, error } = await supabase
         .from('Interviews')
         .select('*')
         .eq('userEmail', user.email)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Supabase error fetching interviews:', error);
-        setInterviewList([]);
-        return;
+      if (!error) {
+        setInterviewList(data || []);
       }
-
-      console.log('Successfully fetched interviews:', data?.length || 0, 'interviews');
-      setInterviewList(data || []);
     } catch (error) {
       console.error('Error fetching interviews:', error);
-      setInterviewList([]);
     }
   };
 
