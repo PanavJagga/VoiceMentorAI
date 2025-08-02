@@ -15,7 +15,6 @@ function DashBoardProviderContent({ children }) {
   const step = searchParams.get('step');
   const router = useRouter();
   const { user } = useUser();
-  const [isLoading, setIsLoading] = useState(true);
 
   const isCreateInterviewPage = pathname === '/dashboard/create-interview';
   const shouldShowWelcome = !(isCreateInterviewPage && step === '3');
@@ -31,50 +30,18 @@ function DashBoardProviderContent({ children }) {
     const justLoggedOut = sessionStorage.getItem('justLoggedOut');
     if (justLoggedOut) {
       sessionStorage.removeItem('justLoggedOut');
-      setIsLoading(false);
       router.push('/');
       return;
-    }
-
-
-
-    // Wait for user state to be determined
-    if (user === undefined) {
-      console.log('Dashboard: User state is undefined, waiting...');
-      // Don't set loading to false here, let the timeout handle it
-      return; // Still loading
     }
 
     if (user === null) {
-      console.log('Dashboard: User is null, redirecting to landing page');
-      setIsLoading(false);
       router.push('/');
       return;
     }
-
-    // User is authenticated
-    console.log('Dashboard: User authenticated, loading dashboard');
-    setIsLoading(false);
   }, [user, router]);
 
-  // Add timeout to prevent infinite loading
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (isLoading && user === undefined) {
-        console.log('Dashboard loading timeout, redirecting to home');
-        setIsLoading(false);
-        router.push('/');
-      } else if (isLoading) {
-        console.log('Dashboard loading timeout, forcing load');
-        setIsLoading(false);
-      }
-    }, 3000); // 3 second timeout (reduced from 5)
-
-    return () => clearTimeout(timeout);
-  }, [isLoading, user, router]);
-
-  // Show loading while determining auth state
-  if (isLoading || user === undefined) {
+  // Show loading only briefly while determining auth state
+  if (user === undefined) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -182,7 +149,7 @@ function DashBoardProviderContent({ children }) {
 
 function DashBoardProvider({ children }) {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div>Loading...</div>}>
       <DashBoardProviderContent>{children}</DashBoardProviderContent>
     </Suspense>
   );

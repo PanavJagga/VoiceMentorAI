@@ -150,7 +150,7 @@ Ensure your Supabase project has the following redirect URLs configured:
 2. **Interview Links:**
    - Create an interview
    - Copy the generated link
-   - Verify it uses `https://app.voicementor.ai/interview/{id}`
+   - Verify it uses `https://voicementorai.vercel.app/interview/{id}`
    - Join interview (should not hang on "Joining Interview...")
 
 3. **Authentication:**

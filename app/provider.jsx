@@ -2,11 +2,10 @@
 import { supabase } from '../lib/supabaseClient';
 import React, { useEffect, useState, useContext } from 'react';
 import { UserDetailContext } from '../context/UserDetailContext';
-import { useLoadingManager } from '../hooks/useLoadingManager';
 
 function Provider({ children }) {
   const [user, setUser] = useState();
-  const { loading, startLoading, stopLoading } = useLoadingManager(true, 8000);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -18,7 +17,7 @@ function Provider({ children }) {
         if (justLoggedOut) {
           sessionStorage.removeItem('justLoggedOut');
           setUser(null);
-          stopLoading();
+          setLoading(false);
           return;
         }
 
@@ -30,7 +29,7 @@ function Provider({ children }) {
         if (error) {
           console.error('Session error:', error);
           setUser(null);
-          stopLoading();
+          setLoading(false);
           return;
         }
 
@@ -38,12 +37,12 @@ function Provider({ children }) {
           await CreateNewUser();
         } else {
           setUser(null);
-          stopLoading();
+          setLoading(false);
         }
       } catch (error) {
         console.error('Auth initialization error:', error);
         setUser(null);
-        stopLoading();
+        setLoading(false);
       }
     };
 
@@ -56,7 +55,7 @@ function Provider({ children }) {
 
         if (event === 'SIGNED_OUT') {
           setUser(null);
-          stopLoading();
+          setLoading(false);
           // Clear any cached data
           sessionStorage.removeItem('userCredits');
           sessionStorage.removeItem('interviewData');
@@ -70,12 +69,10 @@ function Provider({ children }) {
 
     // Handle browser navigation events
     const handlePopState = () => {
-      // Handle back button navigation
-      if (mounted && user) {
-        // Refresh user state when navigating back
-        setTimeout(() => {
-          CreateNewUser();
-        }, 100);
+      // Handle back button navigation - refresh the page to update all states
+      if (mounted) {
+        console.log('Browser back button detected, refreshing page to update states');
+        window.location.reload();
       }
     };
 
@@ -97,18 +94,22 @@ function Provider({ children }) {
       }
       CreateNewUser.isRunning = true;
 
-      startLoading();
+      console.log('CreateNewUser: Starting user creation/fetch process');
+      setLoading(true);
 
       const { data: { user: authUser }, error } = await supabase.auth.getUser();
       if (error || !authUser?.email) {
-        console.log('No authenticated user found');
+        console.log('No authenticated user found:', error?.message);
         setUser(null);
-        stopLoading();
+        setLoading(false);
         CreateNewUser.isRunning = false;
         return;
       }
 
+      console.log('CreateNewUser: Auth user found:', authUser.email);
+
       // Get or create user
+      console.log('CreateNewUser: Fetching user from database');
       let { data: userData, error: fetchError } = await supabase
         .from('Users')
         .select("*")
@@ -117,6 +118,7 @@ function Provider({ children }) {
 
       if (fetchError && fetchError.code === 'PGRST116') {
         // User doesn't exist, create them
+        console.log('CreateNewUser: User not found, creating new user');
         const isEmailSignup = !authUser.user_metadata?.name && !authUser.user_metadata?.picture;
 
         const { data: newUser, error: createError } = await supabase
@@ -134,28 +136,31 @@ function Provider({ children }) {
         if (createError) {
           console.error('Error creating user:', createError);
           setUser(null);
-          stopLoading();
+          setLoading(false);
           CreateNewUser.isRunning = false;
           return;
         }
 
+        console.log('CreateNewUser: New user created successfully');
         userData = newUser;
       } else if (fetchError) {
         console.error('Error fetching user:', fetchError);
         setUser(null);
-        stopLoading();
+        setLoading(false);
         CreateNewUser.isRunning = false;
         return;
+      } else {
+        console.log('CreateNewUser: Existing user found');
       }
 
-      console.log('User authenticated successfully:', userData.email);
+      console.log('CreateNewUser: Setting user state and stopping loading');
       setUser(userData);
-      stopLoading();
+      setLoading(false);
       CreateNewUser.isRunning = false;
     } catch (error) {
       console.error('Error in CreateNewUser:', error);
       setUser(null);
-      stopLoading();
+      setLoading(false);
       CreateNewUser.isRunning = false;
     }
   };

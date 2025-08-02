@@ -106,7 +106,7 @@ function Login() {
       email,
       password,
       options: {
-        emailRedirectTo: 'https://app.voicementor.ai/auth/callback'
+        emailRedirectTo: 'https://voicementorai.vercel.app/auth/callback'
       }
     });
 
