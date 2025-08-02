@@ -17,6 +17,7 @@ function Interview() {
   const [userEmail,setUserEmail]=useState('');
   const [interviewData, setInterviewData] = useState();
   const [userName, setUserName] = useState("");
+  const [isJoining, setIsJoining] = useState(false);
 
 
   useEffect(() => {
@@ -26,7 +27,6 @@ function Interview() {
   }, [interview_id]);
 
   const fetchInterviewMetadata = async () => {
-    setLoading(true);
     try {
       const { data, error } = await supabase
         .from("Interviews")
@@ -36,7 +36,6 @@ function Interview() {
 
       if (error || !data) {
         toast.error("Invalid interview link");
-        setLoading(false);
         return;
       }
 
@@ -45,7 +44,6 @@ function Interview() {
       console.error("Error fetching interview:", err);
       toast.error("Failed to load interview");
     }
-    setLoading(false);
   };
 
   const onJoinInterview = async () => {
@@ -54,27 +52,36 @@ function Interview() {
       return;
     }
 
-    // Redirect immediately
-    router.replace(`/interview/${interview_id}/start`);
-
-    // Set interview info in background
+    setIsJoining(true);
     try {
+      // Get interview data first
       const { data, error } = await supabase
         .from("Interviews")
         .select("*")
         .eq("interview_id", interview_id)
         .single();
 
-      if (!error && data) {
-        const interviewData = {
-          ...data,
-          userName: userName.trim(),
-          userEmail: userEmail.trim(),
-        };
-        setInterviewInfo(interviewData);
+      if (error || !data) {
+        toast.error("Interview not found");
+        setIsJoining(false);
+        return;
       }
+
+      // Set interview info with user data
+      const interviewData = {
+        ...data,
+        userName: userName.trim(),
+        userEmail: userEmail.trim(),
+      };
+
+      setInterviewInfo(interviewData);
+
+      // Now redirect to start page
+      router.replace(`/interview/${interview_id}/start`);
     } catch (error) {
       console.error("Error joining interview:", error);
+      toast.error("Failed to join interview");
+      setIsJoining(false);
     }
   };
 
@@ -166,11 +173,20 @@ function Interview() {
           {/* Join Button */}
           <Button
             className="w-full py-4 text-lg font-bold bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={!userName?.trim() || !userEmail?.trim()}
+            disabled={!userName?.trim() || !userEmail?.trim() || isJoining}
             onClick={onJoinInterview}
           >
-            <Video className="mr-3 h-5 w-5" />
-            Join Interview
+            {isJoining ? (
+              <>
+                <Loader2Icon className="mr-3 h-5 w-5 animate-spin" />
+                Joining Interview...
+              </>
+            ) : (
+              <>
+                <Video className="mr-3 h-5 w-5" />
+                Join Interview
+              </>
+            )}
           </Button>
         </div>
       </div>
