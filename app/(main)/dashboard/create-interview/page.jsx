@@ -91,7 +91,9 @@ function CreateInterviewContent() {
                 <div
                   onClick={() => {
                     // Clear saved data when going back
-                    clearSavedData();
+                    localStorage.removeItem('interviewFormData');
+                    localStorage.removeItem('interviewStep');
+                    localStorage.removeItem('tempInterviewId');
                     router.back();
                   }}
                   className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300 shadow-lg"
