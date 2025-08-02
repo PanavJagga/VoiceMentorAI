@@ -21,6 +21,12 @@ export const useCredits = () => {
     try {
       setLoading(true);
 
+      // Add timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.log('Credits calculation timeout');
+        setLoading(false);
+      }, 10000); // 10 seconds timeout
+
       // Get user's premium status and interview count in parallel
       const [userResult, interviewResult] = await Promise.all([
         supabase
@@ -33,6 +39,8 @@ export const useCredits = () => {
           .select('id')
           .eq('userEmail', user.email)
       ]);
+
+      clearTimeout(timeoutId);
 
       const isPremiumUser = userResult.data?.isPremium || false;
       const interviewCount = interviewResult.data?.length || 0;
@@ -50,13 +58,19 @@ export const useCredits = () => {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user?.email) {
       // Force refresh when component mounts or user changes
       const timer = setTimeout(() => {
         calculateCredits();
       }, 100);
       return () => clearTimeout(timer);
+    } else if (user === null) {
+      // User is explicitly null (logged out)
+      setUserCredits(3);
+      setIsPremium(false);
+      setLoading(false);
     }
+    // If user is undefined, keep loading state
   }, [user]);
 
   // Handle navigation and state recovery

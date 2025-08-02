@@ -41,6 +41,7 @@ function DashBoardProviderContent({ children }) {
     // Wait for user state to be determined
     if (user === undefined) {
       console.log('Dashboard: User state is undefined, waiting...');
+      // Don't set loading to false here, let the timeout handle it
       return; // Still loading
     }
 
@@ -59,14 +60,18 @@ function DashBoardProviderContent({ children }) {
   // Add timeout to prevent infinite loading
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (isLoading) {
+      if (isLoading && user === undefined) {
+        console.log('Dashboard loading timeout, redirecting to home');
+        setIsLoading(false);
+        router.push('/');
+      } else if (isLoading) {
         console.log('Dashboard loading timeout, forcing load');
         setIsLoading(false);
       }
-    }, 5000); // 5 second timeout
+    }, 3000); // 3 second timeout (reduced from 5)
 
     return () => clearTimeout(timeout);
-  }, [isLoading]);
+  }, [isLoading, user, router]);
 
   // Show loading while determining auth state
   if (isLoading || user === undefined) {
@@ -131,6 +136,33 @@ function DashBoardProviderContent({ children }) {
     }
   };
 
+  // Demo logout function for presentations
+  const handleDemoLogout = async () => {
+    try {
+      // Clear all auth state immediately
+      sessionStorage.clear();
+      localStorage.clear();
+
+      // Set demo mode to prevent auto-login
+      sessionStorage.setItem('demoMode', 'true');
+      sessionStorage.setItem('justLoggedOut', 'true');
+
+      // Sign out from Supabase without waiting
+      supabase.auth.signOut().catch(() => {
+        // Ignore errors in demo mode
+      });
+
+      toast.success('Demo logout successful!');
+
+      // Force redirect to home page
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Demo logout error:', error);
+      // Force logout anyway
+      window.location.href = '/';
+    }
+  };
+
   // All pages now render without sidebar - full screen
   return (
     <div className="full-viewport w-full bg-gradient-to-br from-purple-50 via-white to-blue-50">
@@ -152,13 +184,26 @@ function DashBoardProviderContent({ children }) {
 
           {/* Logout Button */}
           {user && (
-            <button
-              onClick={handleLogout}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Demo Logout Button (for presentations) */}
+              <button
+                onClick={handleDemoLogout}
+                className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg flex items-center gap-2 transition-colors text-xs font-medium cursor-pointer"
+                title="Demo Logout (for presentations)"
+              >
+                <LogOut className="h-3 w-3" />
+                Demo
+              </button>
+
+              {/* Regular Logout Button */}
+              <button
+                onClick={handleLogout}
+                className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </div>
           )}
         </div>
       </div>

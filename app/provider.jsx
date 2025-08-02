@@ -2,25 +2,56 @@
 import { supabase } from '../lib/supabaseClient';
 import React, { useEffect, useState, useContext } from 'react';
 import { UserDetailContext } from '../context/UserDetailContext';
+import { useLoadingManager } from '../hooks/useLoadingManager';
+import { useDemoMode } from '../hooks/useDemoMode';
 
 function Provider({ children }) {
   const [user, setUser] = useState();
-  const [loading, setLoading] = useState(true);
+  const { loading, startLoading, stopLoading } = useLoadingManager(true, 8000);
+  const { isDemoMode, enableDemoMode, disableDemoMode, clearAllAuthData } = useDemoMode();
 
   useEffect(() => {
     let mounted = true;
 
     const initializeAuth = async () => {
-      // Check if user just logged out
-      const justLoggedOut = sessionStorage.getItem('justLoggedOut');
-      if (justLoggedOut) {
-        sessionStorage.removeItem('justLoggedOut');
-        setUser(null);
-        setLoading(false);
-        return;
-      }
+      try {
+        // Check if user just logged out
+        const justLoggedOut = sessionStorage.getItem('justLoggedOut');
+        if (justLoggedOut) {
+          sessionStorage.removeItem('justLoggedOut');
+          setUser(null);
+          setLoading(false);
+          return;
+        }
 
-      await CreateNewUser();
+        // Check if we're in demo mode (no auto-login)
+        if (isDemoMode) {
+          setUser(null);
+          stopLoading();
+          return;
+        }
+
+        // Check current session without auto-refresh
+        const { data: { session }, error } = await supabase.auth.getSession();
+
+        if (error) {
+          console.error('Session error:', error);
+          setUser(null);
+          stopLoading();
+          return;
+        }
+
+        if (session?.user) {
+          await CreateNewUser();
+        } else {
+          setUser(null);
+          stopLoading();
+        }
+      } catch (error) {
+        console.error('Auth initialization error:', error);
+        setUser(null);
+        stopLoading();
+      }
     };
 
     initializeAuth();
@@ -66,12 +97,19 @@ function Provider({ children }) {
 
   const CreateNewUser = async () => {
     try {
-      setLoading(true);
+      // Prevent multiple simultaneous calls
+      if (CreateNewUser.isRunning) {
+        return;
+      }
+      CreateNewUser.isRunning = true;
+
+      startLoading();
 
       const { data: { user: authUser }, error } = await supabase.auth.getUser();
       if (error || !authUser?.email) {
         setUser(null);
-        setLoading(false);
+        stopLoading();
+        CreateNewUser.isRunning = false;
         return;
       }
 
@@ -101,7 +139,8 @@ function Provider({ children }) {
         if (createError) {
           console.error('Error creating user:', createError);
           setUser(null);
-          setLoading(false);
+          stopLoading();
+          CreateNewUser.isRunning = false;
           return;
         }
 
@@ -109,16 +148,19 @@ function Provider({ children }) {
       } else if (fetchError) {
         console.error('Error fetching user:', fetchError);
         setUser(null);
-        setLoading(false);
+        stopLoading();
+        CreateNewUser.isRunning = false;
         return;
       }
 
       setUser(userData);
-      setLoading(false);
+      stopLoading();
+      CreateNewUser.isRunning = false;
     } catch (error) {
       console.error('Error in CreateNewUser:', error);
       setUser(null);
-      setLoading(false);
+      stopLoading();
+      CreateNewUser.isRunning = false;
     }
   };
 
@@ -143,7 +185,11 @@ function Provider({ children }) {
     user,
     setUser,
     loading,
-    updateUser
+    updateUser,
+    isDemoMode,
+    enableDemoMode,
+    disableDemoMode,
+    clearAllAuthData
   };
 
   return (
