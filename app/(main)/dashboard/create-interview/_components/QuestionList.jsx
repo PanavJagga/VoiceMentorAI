@@ -18,9 +18,7 @@ function QuestionList({ formData }) {
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
   const { userCredits, isPremium, refreshCredits, canCreateInterview } = useCredits();
-  const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
-  const isCreatingInterview = useRef(false);
   const router = useRouter();
 
   const generateQuestionList = async () => {
@@ -79,11 +77,6 @@ function QuestionList({ formData }) {
 
 
   const handleFinish = async () => {
-    // Prevent multiple simultaneous calls
-    if (saveLoading || isCreatingInterview.current) {
-      return;
-    }
-
     if (!user?.email) {
       toast.error('Please log in to create an interview');
       return;
@@ -99,14 +92,14 @@ function QuestionList({ formData }) {
       return;
     }
 
-    isCreatingInterview.current = true;
-    setSaveLoading(true);
-
     const interview_id = uuidv4();
 
+    // Redirect immediately
+    router.push(`/dashboard/create-interview?interview_id=${interview_id}&step=3`);
+
+    // Create interview in background
     try {
-      // Create the interview in database
-      const { data, error } = await supabase
+      await supabase
         .from('Interviews')
         .insert([{
           jobPosition: formData.jobPosition,
@@ -116,25 +109,13 @@ function QuestionList({ formData }) {
           questionList: questionList,
           userEmail: user.email,
           interview_id: interview_id,
-        }])
-        .select();
+        }]);
 
-      if (error) {
-        throw error;
-      }
-
-      toast.success('Interview created successfully!');
-
-      // Refresh credits
+      // Refresh credits in background
       refreshCredits();
-
-      // Redirect to interview link page
-      router.push(`/dashboard/create-interview?interview_id=${interview_id}&step=3`);
     } catch (error) {
-      toast.error('Failed to create interview. Please try again.');
-    } finally {
-      setSaveLoading(false);
-      isCreatingInterview.current = false;
+      console.error('Interview creation error:', error);
+      // Don't show error to user since they're already redirected
     }
   };
 
@@ -218,30 +199,13 @@ function QuestionList({ formData }) {
             {/* Finish Button */}
             <Button
               onClick={() => handleFinish()}
-              disabled={saveLoading || (!isPremium && userCredits <= 0)}
+              disabled={(!isPremium && userCredits <= 0)}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
-              {saveLoading ? 'Creating Interview...' :
-               (!isPremium && userCredits <= 0) ? 'No Credits Available' :
-               'Finish & Create Interview'}
+              {(!isPremium && userCredits <= 0) ? 'No Credits Available' : 'Finish & Create Interview'}
             </Button>
 
-            {/* Reset Button - appears when stuck loading */}
-            {saveLoading && (
-              <Button
-                onClick={() => {
-                  console.log('Manual reset triggered');
-                  setSaveLoading(false);
-                  handleFinish.isRunning = false;
-                  toast.info('Reset loading state. You can try again.');
-                }}
-                variant="outline"
-                className="w-full mt-3 border-red-300 text-red-600 hover:bg-red-50"
-              >
-                Reset & Try Again
-              </Button>
-            )}
+
 
             {!isPremium && userCredits <= 0 && (
               <div className="mt-4 text-center">
