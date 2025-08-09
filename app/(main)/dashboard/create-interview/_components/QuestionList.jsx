@@ -181,17 +181,7 @@ function QuestionList({ formData, onCreateLink }) {
               </div>
             )}
 
-            {isPremium && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200">
-                <div className="flex items-center gap-3">
-                  <Crown className="h-6 w-6 text-yellow-600" />
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">Premium Member</p>
-                    <p className="text-xs text-gray-600">Unlimited interviews available</p>
-                  </div>
-                </div>
-              </div>
-            )}
+
 
             {/* Finish Button */}
             <Button
