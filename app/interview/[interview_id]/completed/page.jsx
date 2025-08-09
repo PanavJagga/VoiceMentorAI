@@ -3,120 +3,73 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader2Icon, XCircle, ThumbsUp, ThumbsDown } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-// Correctly import your existing Supabase client
 import { supabase } from '@/lib/supabaseClient';
+import dayjs from 'dayjs';
 
 const CompletedInterview = () => {
   const { interview_id } = useParams();
   const router = useRouter();
-  // No need to create a client here, as it's already imported
 
   const [feedbackList, setFeedbackList] = useState([]);
+  const [interviewInfo, setInterviewInfo] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Helper function to determine if recommendation is positive
   const isPositiveRecommendation = (recommendation) => {
     if (!recommendation) return false;
     const lowerRec = recommendation.toLowerCase();
-
-    // Check for explicit positive indicators
     if (lowerRec.includes('yes') || lowerRec.includes('recommend') || lowerRec.includes('hire')) {
-      // But exclude negative contexts like "not recommend", "do not hire", etc.
       if (lowerRec.includes('not') || lowerRec.includes("don't") || lowerRec.includes('no')) {
         return false;
       }
       return true;
     }
-
-    // Check for explicit negative indicators
     if (lowerRec.includes('no') || lowerRec.includes('not') || lowerRec.includes("don't")) {
       return false;
     }
-
-    // Default to positive if unclear (to maintain existing behavior)
     return true;
   };
 
   useEffect(() => {
     let mounted = true;
 
-    const getFeedback = async () => {
+    const getData = async () => {
       if (!mounted) return;
 
-      // Check if this is the test mock case
-      if (interview_id === 'test-mock-id') {
-        const mockFeedback = sessionStorage.getItem('mockFeedback');
-        if (mockFeedback) {
-          try {
-            const parsedMockFeedback = JSON.parse(mockFeedback);
-            if (mounted) {
-              setFeedbackList([{
-                reviewer: 'AI Recruiter',
-                ...parsedMockFeedback.feedback
-              }]);
-            }
-          } catch (error) {
-            console.error('Error parsing mock feedback:', error);
-          }
-        }
-        if (mounted) setLoading(false);
-        return;
-      }
+      // Fetch interview info
+      const { data: interviewData } = await supabase
+        .from('interviews')
+        .select('jobPosition, type, duration, created_at, jobDescription, userEmail, userName')
+        .eq('interview_id', interview_id)
+        .single();
 
-      const { data, error } = await supabase
+      setInterviewInfo(interviewData || null);
+
+      // Fetch feedback
+      const { data: feedbackData } = await supabase
         .from('interview-feedback')
         .select('userName, feedback')
         .eq('interview_id', interview_id);
 
-      if (!mounted) return;
-
-      if (error) {
-        console.error("Error fetching feedback from Supabase:", error);
-        setLoading(false);
-        return;
-      }
-
-      if (data && data.length > 0) {
-        console.log('Raw feedback data from DB:', data);
-
-        const parsed = data.map(entry => {
+      if (feedbackData && feedbackData.length > 0) {
+        const parsed = feedbackData.map(entry => {
           let parsedFeedback = entry.feedback;
-
-          // Handle different feedback data structures
-          if (parsedFeedback) {
-            // If feedback has a nested 'feedback' property (from AI response)
-            if (parsedFeedback.feedback && typeof parsedFeedback.feedback === 'object') {
-              return {
-                reviewer: entry.userName || 'AI Recruiter',
-                ...parsedFeedback.feedback
-              };
-            }
-            // If feedback is directly the feedback object
-            else if (parsedFeedback.rating && parsedFeedback.summary) {
-              return {
-                reviewer: entry.userName || 'AI Recruiter',
-                ...parsedFeedback
-              };
-            }
+          if (parsedFeedback?.feedback && typeof parsedFeedback.feedback === 'object') {
+            return { reviewer: entry.userName || 'AI Recruiter', ...parsedFeedback.feedback };
+          } else if (parsedFeedback?.rating && parsedFeedback?.summary) {
+            return { reviewer: entry.userName || 'AI Recruiter', ...parsedFeedback };
           }
           return null;
         }).filter(Boolean);
-
-        console.log('Parsed feedback:', parsed);
-        if (mounted) {
-          setFeedbackList(parsed);
-        }
+        setFeedbackList(parsed);
       }
 
-      if (mounted) {
-        setLoading(false);
-      }
+      setLoading(false);
     };
 
     if (interview_id) {
-        getFeedback();
+      getData();
     }
 
     return () => {
@@ -138,76 +91,128 @@ const CompletedInterview = () => {
       <div className="flex flex-col items-center justify-center h-[60vh] text-center text-gray-600">
         <XCircle className="w-12 h-12 mb-2 text-red-500" />
         <p>Feedback not available for this interview.</p>
-        <Button onClick={() => {
-          router.push('/dashboard');
-        }} className="mt-4 bg-purple-600 hover:bg-purple-700 text-white">Back to Dashboard</Button>
+        <Button
+          onClick={() => router.push('/dashboard')}
+          className="mt-4 bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white rounded-full px-6"
+        >
+          Back to Dashboard
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-6">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
-        Interview Feedback
+    <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
+      {/* Header */}
+      <h1 className="text-4xl font-extrabold text-center text-purple-800 mb-6">
+        Interview Feedback Report
       </h1>
 
+      {/* Interview Overview */}
+      {interviewInfo && (
+        <Card className="shadow-lg border-2 border-purple-200 rounded-2xl">
+          <CardContent className="p-6">
+            <h2 className="font-bold text-xl text-purple-700 mb-4 border-b-2 border-purple-100 pb-2">
+              Interview Overview
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <p><strong>Position:</strong> {interviewInfo.jobPosition}</p>
+              <p><strong>Interview Type:</strong> {Array.isArray(interviewInfo.type) ? interviewInfo.type.join(', ') : interviewInfo.type}</p>
+              <p><strong>Duration:</strong> {interviewInfo.duration} minutes</p>
+              <p><strong>Created On:</strong> {dayjs(interviewInfo.created_at).format('MMMM D, YYYY [at] hh:mm A')}</p>
+            </div>
+            <div className="mt-4 text-sm">
+              <strong>Job Description:</strong>
+              <div className="mt-1 p-3 bg-purple-50 border border-purple-100 rounded-lg text-gray-700">
+                {interviewInfo.jobDescription}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Feedback Summary */}
+      <Card className="shadow-lg border-2 border-purple-200 rounded-2xl">
+        <CardContent className="p-6 flex justify-between items-center">
+          <div>
+            <p className="font-semibold text-purple-700">Feedback Summary</p>
+            <p className="text-sm text-gray-600">{feedbackList.length} interview session{feedbackList.length > 1 ? 's' : ''} completed</p>
+          </div>
+          <div className="flex gap-8">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-purple-800">{feedbackList.length}</p>
+              <p className="text-xs text-gray-500">Total Sessions</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-purple-800">1</p>
+              <p className="text-xs text-gray-500">Unique Candidates</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Candidate Feedback Cards */}
       {feedbackList.map((feedback, index) => (
-        <Card key={index} className="mb-6 shadow-md border-t-4 border-purple-600">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold text-gray-800">
-              Feedback for {feedback.reviewer}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
+        <Card key={index} className="shadow-lg border-2 border-purple-200 rounded-2xl">
+          <CardContent className="p-6 space-y-6">
+            {/* Profile Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-semibold text-lg text-purple-800">{interviewInfo?.userName || 'Candidate'}</h2>
+                <p className="text-sm text-gray-500">{interviewInfo?.userEmail}</p>
+              </div>
+              <p className="text-xs text-gray-500">
+                {dayjs(interviewInfo?.created_at).format('MMMM D, YYYY [at] hh:mm A')}
+              </p>
+            </div>
+
+            {/* Recommendation */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Recommendation</h3>
-              <div className={`flex items-center gap-3 p-4 rounded-lg border-2 ${
+              <h3 className="font-semibold text-purple-700 mb-2">Recommendation</h3>
+              <div className={`flex items-center gap-3 p-4 rounded-xl border-2 w-full ${
                 isPositiveRecommendation(feedback.recommendation)
-                  ? 'bg-green-50 border-green-200 text-green-800'
-                  : 'bg-red-50 border-red-200 text-red-800'
+                  ? 'bg-green-50 border-green-300 text-green-800'
+                  : 'bg-red-50 border-red-300 text-red-800'
               }`}>
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                  isPositiveRecommendation(feedback.recommendation)
-                    ? 'bg-green-100'
-                    : 'bg-red-100'
+                <div className={`flex items-center justify-center w-12 h-12 rounded-full ${
+                  isPositiveRecommendation(feedback.recommendation) ? 'bg-green-100' : 'bg-red-100'
                 }`}>
                   {isPositiveRecommendation(feedback.recommendation)
                     ? <ThumbsUp className="w-6 h-6 text-green-600" />
-                    : <ThumbsDown className="w-6 h-6 text-red-600" />
-                  }
+                    : <ThumbsDown className="w-6 h-6 text-red-600" />}
                 </div>
-                <div className="flex-1">
-                  <span className="font-semibold text-lg">{feedback.recommendation}</span>
-                </div>
+                <span className="font-semibold text-lg">{feedback.recommendation}</span>
               </div>
-              <p className="text-gray-600 mt-3 text-sm leading-relaxed">{feedback.recommendationMsg}</p>
+              <p className="text-sm text-gray-600 mt-2">{feedback.recommendationMsg}</p>
             </div>
 
+            {/* Summary */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700">Summary</h3>
-              <p className="text-gray-600 whitespace-pre-line mt-1">{feedback.summary}</p>
+              <h3 className="font-semibold text-purple-700 mb-1">Summary</h3>
+              <p className="text-gray-700">{feedback.summary}</p>
             </div>
 
+            {/* Ratings */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Ratings (out of 10)</h3>
-              <ul className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <h3 className="font-semibold text-purple-700 mb-2">Ratings (out of 10)</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {Object.entries(feedback.rating).map(([skill, score]) => (
-                   <li key={skill} className="bg-gray-100 p-3 rounded-lg">
-                     <span className="text-sm capitalize text-gray-600">{skill.replace(/([A-Z])/g, ' $1')}</span>
-                     <strong className="block text-2xl text-purple-700">{score}</strong>
-                   </li>
+                  <div key={skill} className="bg-purple-50 p-4 rounded-xl border border-purple-100 text-center">
+                    <p className="text-sm text-purple-700">{skill.replace(/([A-Z])/g, ' $1')}</p>
+                    <p className="text-2xl font-bold text-purple-800">{score}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
-
           </CardContent>
         </Card>
       ))}
 
-      <div className="flex justify-center mt-8">
-        <Button onClick={() => {
-          router.push('/dashboard');
-        }} className="bg-purple-600 hover:bg-purple-700 text-white">
+      <div className="flex justify-center">
+        <Button
+          onClick={() => router.push('/dashboard')}
+          className="bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white rounded-full px-8 py-2"
+        >
           Back to Dashboard
         </Button>
       </div>

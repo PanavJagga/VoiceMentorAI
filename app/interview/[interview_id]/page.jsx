@@ -153,7 +153,7 @@ function Interview() {
                 <ul className="space-y-2">
                   <li className="flex items-center text-purple-800">
                     <span className="w-2 h-2 bg-purple-600 rounded-full mr-3"></span>
-                    Test your camera and microphone
+                    Test your microphone
                   </li>
                   <li className="flex items-center text-purple-800">
                     <span className="w-2 h-2 bg-purple-600 rounded-full mr-3"></span>
