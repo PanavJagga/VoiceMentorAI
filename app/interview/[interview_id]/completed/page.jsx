@@ -81,6 +81,10 @@ const CompletedInterview = () => {
             if (mounted) {
               setFeedbackList([{
                 reviewer: 'AI Recruiter',
+                candidateName: 'Panav',
+                candidateEmail: 'panav@gmail.com',
+                feedbackDate: new Date(),
+                sessionNumber: 1,
                 ...parsedMockFeedback.feedback
               }]);
               
@@ -156,7 +160,13 @@ const CompletedInterview = () => {
       if (data && data.length > 0) {
         console.log('Raw feedback data from DB:', data);
 
-        const parsed = data.map(entry => {
+        // Sort all feedback by created_at date (oldest first) to get the sequence
+        // This will be specific to THIS interview_id only
+        const sortedData = data.sort((a, b) => 
+          new Date(a.created_at) - new Date(b.created_at)
+        );
+
+        const parsed = sortedData.map((entry, index) => {
           let parsedFeedback = entry.feedback;
 
           // Handle different feedback data structures
@@ -168,6 +178,7 @@ const CompletedInterview = () => {
                 candidateName: entry.userName || user?.name || 'Unknown Candidate',
                 candidateEmail: entry.userEmail || user?.email || 'No email provided',
                 feedbackDate: entry.created_at,
+                sessionNumber: index + 1, // Sequential number for THIS interview only
                 ...parsedFeedback.feedback
               };
             }
@@ -178,6 +189,7 @@ const CompletedInterview = () => {
                 candidateName: entry.userName || user?.name || 'Unknown Candidate',
                 candidateEmail: entry.userEmail || user?.email || 'No email provided',
                 feedbackDate: entry.created_at,
+                sessionNumber: index + 1, // Sequential number for THIS interview only
                 ...parsedFeedback
               };
             }
@@ -264,7 +276,7 @@ const CompletedInterview = () => {
                   </span>
                 </div>
                 <div className="text-sm text-gray-600">
-                  Interview Session #{interviewDetails?.sessionNumber || 1}
+                  Interview Session #{feedback.sessionNumber || interviewDetails?.sessionNumber || 1}
                 </div>
               </div>
             </div>
