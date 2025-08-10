@@ -25,10 +25,8 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="flex flex-col items-center gap-4 mt-5">
-        <Link href="/" className="group">
-          <span className="text-2xl font-bold tracking-tight cursor-pointer transition-all duration-200 group-hover:scale-105 group-hover:opacity-80" style={{ color: '#8b5cf6' }}>
-            VoiceMentorAI
-          </span>
+        <Link href="/">
+          <span className="text-2xl font-bold tracking-tight cursor-pointer" style={{ color: '#8b5cf6' }}>VoiceMentorAI</span>
         </Link>
         <Button
           className="w-full mt-5 flex items-center gap-2 bg-[#8b5cf6] text-white hover:bg-[#7c3aed] cursor-pointer"
