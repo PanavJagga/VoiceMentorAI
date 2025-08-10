@@ -90,6 +90,23 @@ function QuestionList({ formData, onCreateLink }) {
     const interview_id = uuidv4();
 
     try {
+      // Get the latest session number for this job position
+      const { data: existingInterviews, error: countError } = await supabase
+        .from('Interviews')
+        .select('session_number')
+        .eq('userEmail', user.email)
+        .eq('jobPosition', formData.jobPosition)
+        .order('session_number', { ascending: false })
+        .limit(1);
+
+      if (countError) {
+        console.error('Error getting session number:', countError);
+      }
+
+      const nextSessionNumber = existingInterviews && existingInterviews.length > 0 
+        ? existingInterviews[0].session_number + 1 
+        : 1;
+
       const { data, error } = await supabase
         .from('Interviews')
         .insert([{
@@ -100,6 +117,9 @@ function QuestionList({ formData, onCreateLink }) {
           questionList: questionList,
           userEmail: user.email,
           interview_id: interview_id,
+          candidate_name: user.name,
+          candidate_email: user.email,
+          session_number: nextSessionNumber,
         }])
         .select();
 

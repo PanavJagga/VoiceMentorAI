@@ -2,19 +2,22 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Loader2Icon, XCircle, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Loader2Icon, XCircle, ThumbsUp, ThumbsDown, User, Mail, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 // Correctly import your existing Supabase client
 import { supabase } from '@/lib/supabaseClient';
+import { useUser } from '@/app/provider';
 
 const CompletedInterview = () => {
   const { interview_id } = useParams();
   const router = useRouter();
+  const { user } = useUser();
   // No need to create a client here, as it's already imported
 
   const [feedbackList, setFeedbackList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [interviewDetails, setInterviewDetails] = useState(null);
 
   // Helper function to determine if recommendation is positive
   const isPositiveRecommendation = (recommendation) => {
@@ -39,6 +42,28 @@ const CompletedInterview = () => {
     return true;
   };
 
+  // Helper function to format date
+  const formatDate = (dateString) => {
+    if (!dateString) return new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+    
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
   useEffect(() => {
     let mounted = true;
 
@@ -48,6 +73,8 @@ const CompletedInterview = () => {
       // Check if this is the test mock case
       if (interview_id === 'test-mock-id') {
         const mockFeedback = sessionStorage.getItem('mockFeedback');
+        const mockInterviewDetails = sessionStorage.getItem('mockInterviewDetails');
+        
         if (mockFeedback) {
           try {
             const parsedMockFeedback = JSON.parse(mockFeedback);
@@ -56,6 +83,33 @@ const CompletedInterview = () => {
                 reviewer: 'AI Recruiter',
                 ...parsedMockFeedback.feedback
               }]);
+              
+              // Set mock interview details
+              if (mockInterviewDetails) {
+                try {
+                  const parsedDetails = JSON.parse(mockInterviewDetails);
+                  setInterviewDetails(parsedDetails);
+                } catch (error) {
+                  console.error('Error parsing mock interview details:', error);
+                  // Fallback to default mock details
+                  setInterviewDetails({
+                    candidateName: 'Panav',
+                    candidateEmail: 'panav@gmail.com',
+                    interviewDate: new Date(),
+                    sessionNumber: 1,
+                    jobPosition: 'Software Engineer'
+                  });
+                }
+              } else {
+                // Fallback to default mock details
+                setInterviewDetails({
+                  candidateName: 'Panav',
+                  candidateEmail: 'panav@gmail.com',
+                  interviewDate: new Date(),
+                  sessionNumber: 1,
+                  jobPosition: 'Software Engineer'
+                });
+              }
             }
           } catch (error) {
             console.error('Error parsing mock feedback:', error);
@@ -63,6 +117,27 @@ const CompletedInterview = () => {
         }
         if (mounted) setLoading(false);
         return;
+      }
+
+      // Get interview details from the Interviews table
+      const { data: interviewData, error: interviewError } = await supabase
+        .from('Interviews')
+        .select('created_at, jobPosition, candidate_name, candidate_email, session_number')
+        .eq('interview_id', interview_id)
+        .single();
+
+      if (interviewError && interviewError.code !== 'PGRST116') {
+        console.error("Error fetching interview details:", interviewError);
+      }
+
+      if (interviewData && mounted) {
+        setInterviewDetails({
+          candidateName: interviewData.candidate_name || user?.name || 'Unknown Candidate',
+          candidateEmail: interviewData.candidate_email || user?.email || 'No email provided',
+          interviewDate: interviewData.created_at,
+          jobPosition: interviewData.jobPosition,
+          sessionNumber: interviewData.session_number || 1
+        });
       }
 
       const { data, error } = await supabase
@@ -122,7 +197,7 @@ const CompletedInterview = () => {
     return () => {
       mounted = false;
     };
-  }, [interview_id]);
+  }, [interview_id, user]);
 
   if (loading) {
     return (
@@ -152,15 +227,45 @@ const CompletedInterview = () => {
       </h1>
 
       {feedbackList.map((feedback, index) => (
-        <Card key={index} className="mb-6 shadow-md border-t-4 border-purple-600">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold text-gray-800">
-              Feedback for {feedback.reviewer}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
+        <Card key={index} className="mb-6 shadow-md border-2 border-purple-200 bg-white">
+          <CardContent className="p-6 space-y-6">
+            {/* Candidate Information Header */}
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4 text-gray-600" />
+                  <span className="text-xl font-bold text-gray-800">
+                    {interviewDetails?.candidateName || 'Unknown Candidate'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-gray-600" />
+                  <span className="text-gray-600">
+                    {interviewDetails?.candidateEmail || 'No email provided'}
+                  </span>
+                </div>
+                {interviewDetails?.jobPosition && (
+                  <div className="text-sm text-gray-500">
+                    Position: {interviewDetails.jobPosition}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1 text-right">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-gray-600" />
+                  <span className="text-gray-600">
+                    {formatDate(interviewDetails?.interviewDate)}
+                  </span>
+                </div>
+                <div className="text-sm text-gray-600">
+                  Interview Session #{interviewDetails?.sessionNumber || 1}
+                </div>
+              </div>
+            </div>
+
+            {/* Recommendation Section */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Recommendation</h3>
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">Recommendation</h3>
               <div className={`flex items-center gap-3 p-4 rounded-lg border-2 ${
                 isPositiveRecommendation(feedback.recommendation)
                   ? 'bg-green-50 border-green-200 text-green-800'
@@ -180,26 +285,31 @@ const CompletedInterview = () => {
                   <span className="font-semibold text-lg">{feedback.recommendation}</span>
                 </div>
               </div>
-              <p className="text-gray-600 mt-3 text-sm leading-relaxed">{feedback.recommendationMsg}</p>
+              {feedback.recommendationMsg && (
+                <p className="text-gray-600 mt-3 text-sm leading-relaxed">{feedback.recommendationMsg}</p>
+              )}
             </div>
 
+            {/* Summary Section */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700">Summary</h3>
-              <p className="text-gray-600 whitespace-pre-line mt-1">{feedback.summary}</p>
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">Summary</h3>
+              <p className="text-gray-600 whitespace-pre-line leading-relaxed">{feedback.summary}</p>
             </div>
 
+            {/* Ratings Section */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Ratings (out of 10)</h3>
-              <ul className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">Ratings (out of 10)</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {Object.entries(feedback.rating).map(([skill, score]) => (
-                   <li key={skill} className="bg-gray-100 p-3 rounded-lg">
-                     <span className="text-sm capitalize text-gray-600">{skill.replace(/([A-Z])/g, ' $1')}</span>
-                     <strong className="block text-2xl text-purple-700">{score}</strong>
-                   </li>
+                   <div key={skill} className="bg-gray-100 p-4 rounded-lg text-center">
+                     <span className="text-sm capitalize text-gray-600 block mb-2">
+                       {skill.replace(/([A-Z])/g, ' $1').trim()}
+                     </span>
+                     <span className="text-2xl font-bold text-purple-700 block">{score}</span>
+                   </div>
                 ))}
-              </ul>
+              </div>
             </div>
-
           </CardContent>
         </Card>
       ))}
