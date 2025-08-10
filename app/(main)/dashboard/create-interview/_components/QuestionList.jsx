@@ -69,6 +69,7 @@ function QuestionList({ formData, onCreateLink }) {
   }, []);
 
   const handleFinish = async () => {
+    console.log('🔄 handleFinish function called');
     if (saveLoading) return;
 
     if (!user?.email) {
@@ -89,6 +90,8 @@ function QuestionList({ formData, onCreateLink }) {
     console.log('Starting interview creation...');
     console.log('User premium status:', isPremium);
     console.log('User credits:', userCredits);
+    console.log('Question list length:', questionList.length);
+    console.log('Form data:', formData);
     
     setSaveLoading(true);
     const interview_id = uuidv4();
