@@ -48,8 +48,6 @@ function QuestionList({ formData, onCreateLink }) {
     }
   };
 
-
-
   useEffect(() => {
     if (
       formData?.jobPosition &&
@@ -125,7 +123,6 @@ function QuestionList({ formData, onCreateLink }) {
         await refreshCredits();
       } catch (creditError) {
         console.error('Error refreshing credits:', creditError);
-        // Don't fail the whole operation if credits refresh fails
       }
 
       // Call onCreateLink with error handling
@@ -157,15 +154,6 @@ function QuestionList({ formData, onCreateLink }) {
 
   return (
     <div>
-      {/* Debug Info - Remove this after fixing */}
-      <div className="mb-4 p-3 bg-yellow-100 border border-yellow-300 rounded-lg text-sm">
-        <p><strong>Debug Info:</strong></p>
-        <p>isPremium: {isPremium ? 'true' : 'false'}</p>
-        <p>userCredits: {userCredits}</p>
-        <p>canCreateInterview: {canCreateInterview ? 'true' : 'false'}</p>
-        <p>User email: {user?.email}</p>
-      </div>
-
       {loading && (
         <div className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl p-6 lg:p-8 shadow-xl">
           <div className="flex flex-col sm:flex-row items-center gap-4 lg:gap-6">
@@ -221,8 +209,6 @@ function QuestionList({ formData, onCreateLink }) {
               </div>
             )}
 
-
-
             {/* Finish Button */}
             <Button
               onClick={() => handleFinish()}
@@ -235,7 +221,6 @@ function QuestionList({ formData, onCreateLink }) {
                'Finish & Create Interview'}
             </Button>
 
-            {/* Credits-related messages - only show for non-premium users */}
             {!isPremium && userCredits <= 0 && (
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
