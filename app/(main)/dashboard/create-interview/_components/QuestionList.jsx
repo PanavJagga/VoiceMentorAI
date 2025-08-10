@@ -86,6 +86,10 @@ function QuestionList({ formData, onCreateLink }) {
       return;
     }
 
+    console.log('Starting interview creation...');
+    console.log('User premium status:', isPremium);
+    console.log('User credits:', userCredits);
+    
     setSaveLoading(true);
     const interview_id = uuidv4();
 
@@ -113,6 +117,7 @@ function QuestionList({ formData, onCreateLink }) {
 
       if (error) throw error;
 
+      console.log('Interview created successfully:', data);
       toast.success('Interview created successfully!');
       
       // Refresh credits
@@ -125,7 +130,9 @@ function QuestionList({ formData, onCreateLink }) {
 
       // Call onCreateLink with error handling
       try {
+        console.log('Calling onCreateLink with interview_id:', interview_id);
         onCreateLink(interview_id);
+        console.log('onCreateLink called successfully');
       } catch (callbackError) {
         console.error('Error in onCreateLink callback:', callbackError);
         toast.error('Interview created but there was an issue with navigation. Please refresh the page.');
@@ -150,6 +157,15 @@ function QuestionList({ formData, onCreateLink }) {
 
   return (
     <div>
+      {/* Debug Info - Remove this after fixing */}
+      <div className="mb-4 p-3 bg-yellow-100 border border-yellow-300 rounded-lg text-sm">
+        <p><strong>Debug Info:</strong></p>
+        <p>isPremium: {isPremium ? 'true' : 'false'}</p>
+        <p>userCredits: {userCredits}</p>
+        <p>canCreateInterview: {canCreateInterview ? 'true' : 'false'}</p>
+        <p>User email: {user?.email}</p>
+      </div>
+
       {loading && (
         <div className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl p-6 lg:p-8 shadow-xl">
           <div className="flex flex-col sm:flex-row items-center gap-4 lg:gap-6">
