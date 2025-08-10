@@ -89,6 +89,14 @@ function QuestionList({ formData, onCreateLink }) {
     setSaveLoading(true);
     const interview_id = uuidv4();
 
+    // Add timeout protection
+    const timeoutId = setTimeout(() => {
+      if (saveLoading) {
+        setSaveLoading(false);
+        toast.error('Operation timed out. Please try again.');
+      }
+    }, 30000); // 30 second timeout
+
     try {
       // Get the latest session number for this job position
       const { data: existingInterviews, error: countError } = await supabase
@@ -101,6 +109,7 @@ function QuestionList({ formData, onCreateLink }) {
 
       if (countError) {
         console.error('Error getting session number:', countError);
+        // Continue with session number 1 if there's an error
       }
 
       const nextSessionNumber = existingInterviews && existingInterviews.length > 0 
@@ -126,12 +135,28 @@ function QuestionList({ formData, onCreateLink }) {
       if (error) throw error;
 
       toast.success('Interview created successfully!');
-      refreshCredits();
-      onCreateLink(interview_id);
+      
+      // Refresh credits
+      try {
+        await refreshCredits();
+      } catch (creditError) {
+        console.error('Error refreshing credits:', creditError);
+        // Don't fail the whole operation if credits refresh fails
+      }
+
+      // Call onCreateLink with error handling
+      try {
+        onCreateLink(interview_id);
+      } catch (callbackError) {
+        console.error('Error in onCreateLink callback:', callbackError);
+        toast.error('Interview created but there was an issue with navigation. Please refresh the page.');
+      }
+
     } catch (error) {
       console.error('Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
+      clearTimeout(timeoutId);
       setSaveLoading(false);
     }
   };
@@ -215,6 +240,7 @@ function QuestionList({ formData, onCreateLink }) {
                'Finish & Create Interview'}
             </Button>
 
+            {/* Credits-related messages - only show for non-premium users */}
             {!isPremium && userCredits <= 0 && (
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
