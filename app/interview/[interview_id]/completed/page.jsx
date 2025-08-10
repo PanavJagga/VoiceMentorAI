@@ -142,7 +142,7 @@ const CompletedInterview = () => {
 
       const { data, error } = await supabase
         .from('interview-feedback')
-        .select('userName, feedback')
+        .select('userName, userEmail, feedback, created_at')
         .eq('interview_id', interview_id);
 
       if (!mounted) return;
@@ -165,6 +165,9 @@ const CompletedInterview = () => {
             if (parsedFeedback.feedback && typeof parsedFeedback.feedback === 'object') {
               return {
                 reviewer: entry.userName || 'AI Recruiter',
+                candidateName: entry.userName || user?.name || 'Unknown Candidate',
+                candidateEmail: entry.userEmail || user?.email || 'No email provided',
+                feedbackDate: entry.created_at,
                 ...parsedFeedback.feedback
               };
             }
@@ -172,6 +175,9 @@ const CompletedInterview = () => {
             else if (parsedFeedback.rating && parsedFeedback.summary) {
               return {
                 reviewer: entry.userName || 'AI Recruiter',
+                candidateName: entry.userName || user?.name || 'Unknown Candidate',
+                candidateEmail: entry.userEmail || user?.email || 'No email provided',
+                feedbackDate: entry.created_at,
                 ...parsedFeedback
               };
             }
@@ -235,13 +241,13 @@ const CompletedInterview = () => {
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-gray-600" />
                   <span className="text-xl font-bold text-gray-800">
-                    {interviewDetails?.candidateName || 'Unknown Candidate'}
+                    {feedback.candidateName || interviewDetails?.candidateName || 'Unknown Candidate'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-600">
-                    {interviewDetails?.candidateEmail || 'No email provided'}
+                    {feedback.candidateEmail || interviewDetails?.candidateEmail || 'No email provided'}
                   </span>
                 </div>
                 {interviewDetails?.jobPosition && (
@@ -254,7 +260,7 @@ const CompletedInterview = () => {
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-600">
-                    {formatDate(interviewDetails?.interviewDate)}
+                    {formatDate(feedback.feedbackDate || interviewDetails?.interviewDate)}
                   </span>
                 </div>
                 <div className="text-sm text-gray-600">
