@@ -68,6 +68,7 @@ function QuestionList({ formData, onCreateLink }) {
 
   const handleFinish = async () => {
     if (saveLoading) return;
+    if (isCreatingInterview.current) return;
 
     if (!user?.email) {
       toast.error('Please log in to create an interview');
@@ -89,18 +90,11 @@ function QuestionList({ formData, onCreateLink }) {
     console.log('User credits:', userCredits);
     
     setSaveLoading(true);
+    isCreatingInterview.current = true;
     const interview_id = uuidv4();
 
-    // Add timeout protection
-    const timeoutId = setTimeout(() => {
-      if (saveLoading) {
-        setSaveLoading(false);
-        toast.error('Operation timed out. Please try again.');
-      }
-    }, 30000); // 30 second timeout
-
     try {
-      const { data, error } = await supabase
+      const insertPromise = supabase
         .from('Interviews')
         .insert([{
           jobPosition: formData.jobPosition,
@@ -110,12 +104,23 @@ function QuestionList({ formData, onCreateLink }) {
           questionList: questionList,
           userEmail: user.email,
           interview_id: interview_id,
-        }])
-        .select();
+        }]);
 
-      if (error) throw error;
+      // Explicit timeout guard to avoid hanging UI
+      const timeoutMs = 20000; // 20s
+      const result = await Promise.race([
+        insertPromise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Insert timed out')), timeoutMs)
+        ),
+      ]);
 
-      console.log('Interview created successfully:', data);
+      // Supabase returns { data, error }
+      if (result && result.error) {
+        throw result.error;
+      }
+
+      console.log('Interview created successfully');
       toast.success('Interview created successfully!');
       
       // Refresh credits
@@ -137,9 +142,10 @@ function QuestionList({ formData, onCreateLink }) {
 
     } catch (error) {
       console.error('Error creating interview:', error);
-      toast.error('Failed to create interview. Please try again.');
+      const message = error?.message || error?.details || 'Failed to create interview. Please try again.';
+      toast.error(message);
     } finally {
-      clearTimeout(timeoutId);
+      isCreatingInterview.current = false;
       setSaveLoading(false);
     }
   };
