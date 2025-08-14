@@ -4,11 +4,11 @@ import { GoogleGenAI } from "@google/genai";
 
 export async function POST(req) {
   try {
-    const { jobPosition, jobDescription, duration, type } = await req.json();
+    const { jobPosition, JobDescription, duration, type } = await req.json();
 
     const FINAL_PROMPT = QUESTIONS_PROMPT
       .replace('{{jobTitle}}', jobPosition)
-      .replace('{{jobDescription}}', jobDescription)
+      .replace('{{jobDescription}}', JobDescription)
       .replace('{{duration}}', duration)
       .replace('{{type}}', type);
 
