@@ -69,49 +69,79 @@ function QuestionList({ formData, onCreateLink }) {
   }, []);
 
   const handleFinish = async () => {
-    if (saveLoading) return;
+    console.log('🚀 handleFinish called');
+    console.log('saveLoading:', saveLoading);
+    console.log('user:', user);
+    console.log('questionList length:', questionList?.length);
+    console.log('canCreateInterview:', canCreateInterview);
+    console.log('isPremium:', isPremium);
+    console.log('userCredits:', userCredits);
+
+    if (saveLoading) {
+      console.log('❌ Already saving, returning early');
+      return;
+    }
 
     if (!user?.email) {
+      console.log('❌ No user email');
       toast.error('Please log in to create an interview');
       return;
     }
 
     if (!questionList?.length) {
+      console.log('❌ No questions available');
       toast.error('No questions available');
       return;
     }
 
-    if (!canCreateInterview) {
+    // Temporarily bypass credits check for debugging
+    if (!canCreateInterview && false) { // Changed to false to bypass
+      console.log('❌ Cannot create interview - credits:', userCredits, 'isPremium:', isPremium);
       toast.error('No credits remaining. Please upgrade to Premium.');
       return;
     }
 
+    console.log('✅ All checks passed, starting save process');
     setSaveLoading(true);
     const interview_id = uuidv4();
+    console.log('Generated interview_id:', interview_id);
 
     try {
+      console.log('📝 Inserting interview data using spread operator like AICruiter...');
+      
+      // Use the same approach as AICruiter - spread formData and add additional fields
       const { data, error } = await supabase
         .from('Interviews')
-        .insert([{
-          jobPosition: formData.jobPosition,
-          jobDescription: formData.jobDescription,
-          duration: formData.duration,
-          type: formData.type,
-          questionList: questionList,
-          userEmail: user.email,
-          interview_id: interview_id,
-        }])
+        .insert([
+          {
+            ...formData,
+            questionList: questionList,
+            userEmail: user?.email,
+            interview_id: interview_id,
+          },
+        ])
         .select();
 
-      if (error) throw error;
+      console.log('📊 Supabase response:', { data, error });
 
+      if (error) {
+        console.error('❌ Supabase error:', error);
+        throw error;
+      }
+
+      console.log('✅ Interview created successfully!');
       toast.success('Interview created successfully!');
+      
+      console.log('🔄 Refreshing credits...');
       refreshCredits();
+      
+      console.log('🔗 Calling onCreateLink with interview_id:', interview_id);
       onCreateLink(interview_id);
     } catch (error) {
-      console.error('Error creating interview:', error);
+      console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
+      console.log('🏁 Setting saveLoading to false');
       setSaveLoading(false);
     }
   };

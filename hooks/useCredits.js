@@ -11,7 +11,10 @@ export const useCredits = () => {
   const [loading, setLoading] = useState(true);
 
   const calculateCredits = async () => {
+    console.log('🔄 calculateCredits called for user:', user?.email);
+    
     if (!user?.email) {
+      console.log('❌ No user email, setting defaults');
       setUserCredits(3);
       setIsPremium(false);
       setLoading(false);
@@ -20,6 +23,7 @@ export const useCredits = () => {
 
     try {
       setLoading(true);
+      console.log('📊 Fetching user data and interview count...');
 
       // Get user's premium status and interview count in parallel
       const [userResult, interviewResult] = await Promise.all([
@@ -34,18 +38,28 @@ export const useCredits = () => {
           .eq('userEmail', user.email)
       ]);
 
+      console.log('👤 User result:', userResult);
+      console.log('📝 Interview result:', interviewResult);
+
       const isPremiumUser = userResult.data?.isPremium || false;
       const interviewCount = interviewResult.data?.length || 0;
       const remainingCredits = Math.max(0, 3 - interviewCount);
 
+      console.log('💰 Credits calculation:', {
+        isPremiumUser,
+        interviewCount,
+        remainingCredits
+      });
+
       setIsPremium(isPremiumUser);
       setUserCredits(remainingCredits);
     } catch (error) {
-      console.error('Error calculating credits:', error);
+      console.error('❌ Error calculating credits:', error);
       setUserCredits(0);
       setIsPremium(false);
     } finally {
       setLoading(false);
+      console.log('✅ Credits calculation complete');
     }
   };
 
