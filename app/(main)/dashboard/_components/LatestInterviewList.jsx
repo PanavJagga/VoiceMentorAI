@@ -1,65 +1,17 @@
 'use client'
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from "@/lib/supabaseClient";
 import InterviewCard from "./InterviewCard";
 import { useUser } from '@/app/provider';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useDashboard } from '@/context/DashboardContext';
 
 function LatestInterviewList() {
-  const [interviewList, setInterviewList] = useState([]);
   const { user } = useUser();
-  const pathname = usePathname();
   const router = useRouter();
-
-  useEffect(() => {
-    if (user) {
-      GetInterviewList();
-    }
-  }, [user, pathname]);
-
-  // Refresh when window gains focus
-  useEffect(() => {
-    const handleFocus = () => {
-      if (user) {
-        GetInterviewList();
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (!document.hidden && user) {
-        GetInterviewList();
-      }
-    };
-
-    window.addEventListener('focus', handleFocus);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener('focus', handleFocus);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [user]);
-
-  const GetInterviewList = async () => {
-    if (!user?.email) return;
-
-    try {
-      const { data, error } = await supabase
-        .from('Interviews')
-        .select('*')
-        .eq('userEmail', user.email)
-        .order('created_at', { ascending: false });
-
-      if (!error) {
-        setInterviewList(data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching interviews:', error);
-    }
-  };
+  const { interviewList, loading } = useDashboard();
 
   return (
     <div className='my-8'>

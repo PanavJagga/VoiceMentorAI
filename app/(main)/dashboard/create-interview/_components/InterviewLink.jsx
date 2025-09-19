@@ -6,7 +6,9 @@ import { ArrowLeft, Calendar, Clock, Copy, Link as LinkIcon, List, Mail } from "
 import {Button} from "@/components/ui/button"
 import { toast } from "sonner";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 function InterviewLink({interview_id,formData}) {
+    const router = useRouter();
 
     // Get the base URL - always use the deployed domain
     const getBaseUrl = () => {
@@ -22,6 +24,13 @@ function InterviewLink({interview_id,formData}) {
     const onCopyLink=async()=>{
         await navigator.clipboard.writeText(url);
         toast('Link Copied')
+    }
+
+    const handleBackToDashboard = () => {
+        // Force refresh the dashboard by navigating to it
+        router.push('/dashboard');
+        // Trigger a custom event to refresh the interview list
+        window.dispatchEvent(new CustomEvent('refreshDashboard'));
     }
 
 
@@ -118,15 +127,14 @@ function InterviewLink({interview_id,formData}) {
 
             {/* Navigation Buttons */}
             <div className='flex justify-center w-full max-w-md'>
-                <Link href={'/dashboard'} className="w-full">
-                    <Button
-                        variant={'outline'}
-                        className="w-full flex items-center justify-center gap-2 lg:gap-3 p-3 lg:p-4 border-2 border-gray-300 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
-                    >
-                        <ArrowLeft className="h-4 w-4" />
-                        <span className="text-sm lg:text-base">Back to Dashboard</span>
-                    </Button>
-                </Link>
+                <Button
+                    onClick={handleBackToDashboard}
+                    variant={'outline'}
+                    className="w-full flex items-center justify-center gap-2 lg:gap-3 p-3 lg:p-4 border-2 border-gray-300 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
+                >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="text-sm lg:text-base">Back to Dashboard</span>
+                </Button>
             </div>
         </div>
         

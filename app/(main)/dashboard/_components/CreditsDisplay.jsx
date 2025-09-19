@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CreditCard, Crown, Plus, X, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabaseClient';
@@ -14,6 +14,44 @@ function CreditsDisplay() {
   const { userCredits, isPremium, loading, refreshCredits } = useCredits();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+
+  // Listen for custom refresh events to update credits
+  useEffect(() => {
+    const handleRefreshDashboard = () => {
+      if (user) {
+        refreshCredits();
+      }
+    };
+
+    window.addEventListener('refreshDashboard', handleRefreshDashboard);
+
+    return () => {
+      window.removeEventListener('refreshDashboard', handleRefreshDashboard);
+    };
+  }, [user, refreshCredits]);
+
+  // Also refresh credits when window gains focus
+  useEffect(() => {
+    const handleFocus = () => {
+      if (user) {
+        refreshCredits();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden && user) {
+        refreshCredits();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [user, refreshCredits]);
 
 
 

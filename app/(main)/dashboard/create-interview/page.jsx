@@ -47,6 +47,18 @@ function CreateInterviewContent() {
     setInterviewId(interview_id);
     setStep(3);
   }
+
+  const handleBackNavigation = () => {
+    // If we're on step 1, go back to dashboard
+    if (step === 1) {
+      router.push('/dashboard');
+      // Trigger refresh event
+      window.dispatchEvent(new CustomEvent('refreshDashboard'));
+    } else {
+      // Otherwise, go back to previous step
+      router.back();
+    }
+  }
   
   return (
     <div className="min-h-screen w-full bg-purple-50">
@@ -58,7 +70,7 @@ function CreateInterviewContent() {
             <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 lg:p-8 shadow-xl border border-gray-200 mb-6 lg:mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
                 <div
-                  onClick={() => router.back()}
+                  onClick={handleBackNavigation}
                   className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300 shadow-lg"
                 >
                   <ArrowLeft className="h-6 w-6 text-white" />
