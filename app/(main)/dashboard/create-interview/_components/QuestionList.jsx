@@ -48,8 +48,6 @@ function QuestionList({ formData, onCreateLink }) {
     }
   };
 
-
-
   useEffect(() => {
     if (
       formData?.jobPosition &&
@@ -102,9 +100,20 @@ function QuestionList({ formData, onCreateLink }) {
     }
 
     console.log('✅ All checks passed, starting save process');
+    console.log('Starting interview creation...');
+    console.log('User premium status:', isPremium);
+    console.log('User credits:', userCredits);
     setSaveLoading(true);
     const interview_id = uuidv4();
     console.log('Generated interview_id:', interview_id);
+
+    // Add timeout protection
+    const timeoutId = setTimeout(() => {
+      if (saveLoading) {
+        setSaveLoading(false);
+        toast.error('Operation timed out. Please try again.');
+      }
+    }, 30000); // 30 second timeout
 
     try {
       console.log('📝 Inserting interview data using spread operator like AICruiter...');
@@ -130,18 +139,32 @@ function QuestionList({ formData, onCreateLink }) {
       }
 
       console.log('✅ Interview created successfully!');
+      console.log('Interview created successfully:', data);
       toast.success('Interview created successfully!');
       
-      console.log('🔄 Refreshing credits...');
-      refreshCredits();
-      
-      console.log('🔗 Calling onCreateLink with interview_id:', interview_id);
-      onCreateLink(interview_id);
+      // Refresh credits with error handling
+      try {
+        console.log('🔄 Refreshing credits...');
+        await refreshCredits();
+      } catch (creditError) {
+        console.error('Error refreshing credits:', creditError);
+      }
+
+      // Call onCreateLink with error handling
+      try {
+        console.log('🔗 Calling onCreateLink with interview_id:', interview_id);
+        onCreateLink(interview_id);
+        console.log('onCreateLink called successfully');
+      } catch (callbackError) {
+        console.error('Error in onCreateLink callback:', callbackError);
+        toast.error('Interview created but there was an issue with navigation. Please refresh the page.');
+      }
     } catch (error) {
       console.error('❌ Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
       console.log('🏁 Setting saveLoading to false');
+      clearTimeout(timeoutId);
       setSaveLoading(false);
     }
   };
@@ -210,8 +233,6 @@ function QuestionList({ formData, onCreateLink }) {
                 </div>
               </div>
             )}
-
-
 
             {/* Finish Button */}
             <Button

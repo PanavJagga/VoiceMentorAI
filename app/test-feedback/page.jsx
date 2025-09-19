@@ -62,6 +62,15 @@ function TestFeedbackPage() {
       // 3. STORE FEEDBACK IN TEMPORARY SESSION STORAGE
       // This is how we'll pass it to the next page without a database.
       sessionStorage.setItem('mockFeedback', JSON.stringify(feedbackData));
+      
+      // Also store mock interview details for testing
+      sessionStorage.setItem('mockInterviewDetails', JSON.stringify({
+        candidateName: 'Panav',
+        candidateEmail: 'panav@gmail.com',
+        interviewDate: new Date(),
+        sessionNumber: 1,
+        jobPosition: 'Software Engineer'
+      }));
 
       // 4. REDIRECT TO THE COMPLETED PAGE
       // We use a placeholder ID since we aren't saving to the DB.
