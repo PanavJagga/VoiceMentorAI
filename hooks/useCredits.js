@@ -55,7 +55,8 @@ export const useCredits = () => {
       setUserCredits(remainingCredits);
     } catch (error) {
       console.error('❌ Error calculating credits:', error);
-      setUserCredits(0);
+      // On error, give users default credits to prevent blocking
+      setUserCredits(3);
       setIsPremium(false);
     } finally {
       setLoading(false);

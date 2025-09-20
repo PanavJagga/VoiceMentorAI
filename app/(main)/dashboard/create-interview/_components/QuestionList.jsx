@@ -17,7 +17,7 @@ function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { userCredits, isPremium, refreshCredits, canCreateInterview } = useCredits();
+  const { userCredits, isPremium, refreshCredits, canCreateInterview, loading: creditsLoading } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
   const isCreatingInterview = useRef(false);
@@ -69,6 +69,7 @@ function QuestionList({ formData, onCreateLink }) {
   const handleFinish = async () => {
     console.log('🚀 handleFinish called');
     console.log('saveLoading:', saveLoading);
+    console.log('creditsLoading:', creditsLoading);
     console.log('user:', user);
     console.log('questionList length:', questionList?.length);
     console.log('canCreateInterview:', canCreateInterview);
@@ -92,8 +93,8 @@ function QuestionList({ formData, onCreateLink }) {
       return;
     }
 
-    // Temporarily bypass credits check for debugging
-    if (!canCreateInterview && false) { // Changed to false to bypass
+    // Check if user can create interview
+    if (!canCreateInterview) {
       console.log('❌ Cannot create interview - credits:', userCredits, 'isPremium:', isPremium);
       toast.error('No credits remaining. Please upgrade to Premium.');
       return;
@@ -237,16 +238,17 @@ function QuestionList({ formData, onCreateLink }) {
             {/* Finish Button */}
             <Button
               onClick={() => handleFinish()}
-              disabled={saveLoading || (!isPremium && userCredits <= 0)}
+              disabled={saveLoading || creditsLoading || !canCreateInterview}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
               {saveLoading ? 'Creating Interview...' :
-               (!isPremium && userCredits <= 0) ? 'No Credits Available' :
+               creditsLoading ? 'Loading...' :
+               !canCreateInterview ? 'No Credits Available' :
                'Finish & Create Interview'}
             </Button>
 
-            {!isPremium && userCredits <= 0 && (
+            {!canCreateInterview && (
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
                   You've used all your free credits. Upgrade to Premium for unlimited interviews!
