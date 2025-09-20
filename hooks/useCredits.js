@@ -9,15 +9,9 @@ export const useCredits = () => {
   const [userCredits, setUserCredits] = useState(3);
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [isCalculating, setIsCalculating] = useState(false);
 
   const calculateCredits = async () => {
     console.log('🔄 calculateCredits called for user:', user?.email);
-    
-    if (isCalculating) {
-      console.log('⏳ Already calculating, skipping...');
-      return;
-    }
     
     if (!user?.email) {
       console.log('❌ No user email, setting defaults');
@@ -28,7 +22,6 @@ export const useCredits = () => {
     }
 
     try {
-      setIsCalculating(true);
       setLoading(true);
       console.log('📊 Fetching user data and interview count...');
 
@@ -62,11 +55,9 @@ export const useCredits = () => {
       setUserCredits(remainingCredits);
     } catch (error) {
       console.error('❌ Error calculating credits:', error);
-      // On error, give users default credits to prevent blocking
-      setUserCredits(3);
+      setUserCredits(0);
       setIsPremium(false);
     } finally {
-      setIsCalculating(false);
       setLoading(false);
       console.log('✅ Credits calculation complete');
     }
@@ -75,21 +66,6 @@ export const useCredits = () => {
   useEffect(() => {
     calculateCredits();
   }, [user?.email]);
-
-  // Separate effect for timeout protection
-  useEffect(() => {
-    if (!loading) return;
-    
-    const timeoutId = setTimeout(() => {
-      console.log('⏰ Credits calculation timeout, setting defaults');
-      setUserCredits(3);
-      setIsPremium(false);
-      setLoading(false);
-      setIsCalculating(false);
-    }, 10000); // 10 second timeout
-    
-    return () => clearTimeout(timeoutId);
-  }, [loading]);
 
   const refreshCredits = () => {
     calculateCredits();
