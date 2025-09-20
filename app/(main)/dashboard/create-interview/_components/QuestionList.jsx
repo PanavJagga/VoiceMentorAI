@@ -48,6 +48,8 @@ function QuestionList({ formData, onCreateLink }) {
     }
   };
 
+
+
   useEffect(() => {
     if (
       formData?.jobPosition &&
@@ -67,104 +69,49 @@ function QuestionList({ formData, onCreateLink }) {
   }, []);
 
   const handleFinish = async () => {
-    console.log('🚀 handleFinish called');
-    console.log('saveLoading:', saveLoading);
-    console.log('user:', user);
-    console.log('questionList length:', questionList?.length);
-    console.log('canCreateInterview:', canCreateInterview);
-    console.log('isPremium:', isPremium);
-    console.log('userCredits:', userCredits);
-
-    if (saveLoading) {
-      console.log('❌ Already saving, returning early');
-      return;
-    }
+    if (saveLoading) return;
 
     if (!user?.email) {
-      console.log('❌ No user email');
       toast.error('Please log in to create an interview');
       return;
     }
 
     if (!questionList?.length) {
-      console.log('❌ No questions available');
       toast.error('No questions available');
       return;
     }
 
-    // Temporarily bypass credits check for debugging
-    if (!canCreateInterview && false) { // Changed to false to bypass
-      console.log('❌ Cannot create interview - credits:', userCredits, 'isPremium:', isPremium);
+    if (!canCreateInterview) {
       toast.error('No credits remaining. Please upgrade to Premium.');
       return;
     }
 
-    console.log('✅ All checks passed, starting save process');
-    console.log('Starting interview creation...');
-    console.log('User premium status:', isPremium);
-    console.log('User credits:', userCredits);
     setSaveLoading(true);
     const interview_id = uuidv4();
-    console.log('Generated interview_id:', interview_id);
-
-    // Add timeout protection
-    const timeoutId = setTimeout(() => {
-      if (saveLoading) {
-        setSaveLoading(false);
-        toast.error('Operation timed out. Please try again.');
-      }
-    }, 30000); // 30 second timeout
 
     try {
-      console.log('📝 Inserting interview data using spread operator like AICruiter...');
-      
-      // Use the same approach as AICruiter - spread formData and add additional fields
       const { data, error } = await supabase
         .from('Interviews')
-        .insert([
-          {
-            ...formData,
-            questionList: questionList,
-            userEmail: user?.email,
-            interview_id: interview_id,
-          },
-        ])
+        .insert([{
+          jobPosition: formData.jobPosition,
+          jobDescription: formData.jobDescription,
+          duration: formData.duration,
+          type: formData.type,
+          questionList: questionList,
+          userEmail: user.email,
+          interview_id: interview_id,
+        }])
         .select();
 
-      console.log('📊 Supabase response:', { data, error });
+      if (error) throw error;
 
-      if (error) {
-        console.error('❌ Supabase error:', error);
-        throw error;
-      }
-
-      console.log('✅ Interview created successfully!');
-      console.log('Interview created successfully:', data);
       toast.success('Interview created successfully!');
-      
-      // Refresh credits with error handling
-      try {
-        console.log('🔄 Refreshing credits...');
-        await refreshCredits();
-      } catch (creditError) {
-        console.error('Error refreshing credits:', creditError);
-      }
-
-      // Call onCreateLink with error handling
-      try {
-        console.log('🔗 Calling onCreateLink with interview_id:', interview_id);
-        onCreateLink(interview_id);
-        console.log('onCreateLink called successfully');
-      } catch (callbackError) {
-        console.error('Error in onCreateLink callback:', callbackError);
-        toast.error('Interview created but there was an issue with navigation. Please refresh the page.');
-      }
+      refreshCredits();
+      onCreateLink(interview_id);
     } catch (error) {
-      console.error('❌ Error creating interview:', error);
+      console.error('Error creating interview:', error);
       toast.error('Failed to create interview. Please try again.');
     } finally {
-      console.log('🏁 Setting saveLoading to false');
-      clearTimeout(timeoutId);
       setSaveLoading(false);
     }
   };
@@ -233,6 +180,8 @@ function QuestionList({ formData, onCreateLink }) {
                 </div>
               </div>
             )}
+
+
 
             {/* Finish Button */}
             <Button
