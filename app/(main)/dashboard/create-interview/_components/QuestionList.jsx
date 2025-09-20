@@ -17,7 +17,8 @@ function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { userCredits, isPremium } = useCredits();
+  // We need the updateCredits function from the hook
+  const { userCredits, isPremium, updateCredits } = useCredits(); 
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
@@ -47,8 +48,6 @@ function QuestionList({ formData, onCreateLink }) {
     }
   };
 
-
-
   useEffect(() => {
     if (
       formData?.jobPosition &&
@@ -64,6 +63,14 @@ function QuestionList({ formData, onCreateLink }) {
     setSaveLoading(true);
     const interview_id = uuidv4();
 
+    // 1. Check if the user has credits before proceeding, even though the button is disabled.
+    if (!isPremium && userCredits <= 0) {
+      toast.error('You do not have enough credits to create an interview.');
+      setSaveLoading(false);
+      return;
+    }
+
+    // 2. Insert interview first
     const { data, error } = await supabase
       .from('Interviews')
       .insert([
@@ -76,11 +83,25 @@ function QuestionList({ formData, onCreateLink }) {
       ])
       .select();
 
+    if (error) {
+      console.error('❌ Error creating interview:', error);
+      toast.error('Failed to create interview. Please try again.');
+      setSaveLoading(false);
+      return; // Stop execution if saving the interview fails
+    }
+
+    // 3. If interview creation is successful, update credits
+    if (!isPremium && data) {
+      try {
+        await updateCredits(-1); // Decrease credit count by 1
+      } catch (creditError) {
+        console.error('❌ Error updating credits:', creditError);
+        // Display a non-critical error about credits to the user.
+        toast.warning('Interview created, but there was an issue updating your credits. Please refresh.');
+      }
+    }
+
     setSaveLoading(false);
-    
-    // Trigger credit refresh
-    window.dispatchEvent(new CustomEvent('refreshCredits'));
-    
     onCreateLink(interview_id);
   };
 
@@ -151,14 +172,14 @@ function QuestionList({ formData, onCreateLink }) {
 
             {/* Finish Button */}
             <Button
-              onClick={() => handleFinish()}
+              onClick={handleFinish}
               disabled={saveLoading || (!isPremium && userCredits <= 0)}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
               {saveLoading ? 'Creating Interview...' :
-               (!isPremium && userCredits <= 0) ? 'No Credits Available' :
-               'Finish & Create Interview'}
+                (!isPremium && userCredits <= 0) ? 'No Credits Available' :
+                'Finish & Create Interview'}
             </Button>
 
             {!isPremium && userCredits <= 0 && (
