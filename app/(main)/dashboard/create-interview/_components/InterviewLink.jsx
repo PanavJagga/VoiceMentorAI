@@ -26,66 +26,6 @@ function InterviewLink({interview_id,formData}) {
         toast('Link Copied')
     }
 
-    const shareViaEmail = () => {
-        const subject = encodeURIComponent(`AI Interview Invitation - ${formData?.jobPosition || 'Position'}`);
-        const body = encodeURIComponent(
-            `Hi there!\n\n` +
-            `I'd like to invite you to participate in an AI-powered interview for the ${formData?.jobPosition || 'position'} role.\n\n` +
-            `Interview Details:\n` +
-            `• Duration: ${formData?.duration} minutes\n` +
-            `• Questions: AI-Generated\n` +
-            `• Link: ${url}\n\n` +
-            `Please click the link above to start your interview when you're ready. Good luck!\n\n` +
-            `Best regards`
-        );
-        
-        const mailtoUrl = `mailto:?subject=${subject}&body=${body}`;
-        window.open(mailtoUrl, '_blank');
-        toast('Email client opened');
-    }
-
-    const shareViaSlack = () => {
-        const slackMessage = encodeURIComponent(
-            `🎉 AI Interview Invitation\n\n` +
-            `I'd like to invite you to participate in an AI-powered interview for the *${formData?.jobPosition || 'position'}* role.\n\n` +
-            `📋 *Interview Details:*\n` +
-            `• Duration: ${formData?.duration} minutes\n` +
-            `• Questions: AI-Generated\n` +
-            `• Link: ${url}\n\n` +
-            `Please click the link above to start your interview when you're ready. Good luck! 🚀`
-        );
-        
-        const slackUrl = `https://slack.com/intl/en-in/help/articles/201330736-Share-posts-and-links-in-Slack#share-a-link-1`;
-        // Open Slack web app or prompt user to share manually
-        const userConfirmed = confirm(
-            'Slack sharing requires manual action. Click OK to open Slack, then paste this message:\n\n' +
-            decodeURIComponent(slackMessage)
-        );
-        
-        if (userConfirmed) {
-            window.open('https://slack.com', '_blank');
-            // Also copy the message to clipboard
-            navigator.clipboard.writeText(decodeURIComponent(slackMessage));
-            toast('Message copied to clipboard. Paste it in Slack!');
-        }
-    }
-
-    const shareViaWhatsApp = () => {
-        const whatsappMessage = encodeURIComponent(
-            `🎉 *AI Interview Invitation*\n\n` +
-            `Hi! I'd like to invite you to participate in an AI-powered interview for the *${formData?.jobPosition || 'position'}* role.\n\n` +
-            `📋 *Interview Details:*\n` +
-            `• Duration: ${formData?.duration} minutes\n` +
-            `• Questions: AI-Generated\n` +
-            `• Link: ${url}\n\n` +
-            `Please click the link above to start your interview when you're ready. Good luck! 🚀`
-        );
-        
-        const whatsappUrl = `https://wa.me/?text=${whatsappMessage}`;
-        window.open(whatsappUrl, '_blank');
-        toast('WhatsApp opened');
-    }
-
     const handleBackToDashboard = () => {
         // Force refresh the dashboard by navigating to it
         router.push('/dashboard');
@@ -163,7 +103,6 @@ function InterviewLink({interview_id,formData}) {
                 <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4'>
                     <Button
                         variant={'outline'}
-                        onClick={shareViaEmail}
                         className="flex items-center justify-center gap-3 p-3 lg:p-4 h-auto border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
                     >
                         <Mail className="h-4 w-4 lg:h-5 lg:w-5 text-purple-600" />
@@ -171,7 +110,6 @@ function InterviewLink({interview_id,formData}) {
                     </Button>
                     <Button
                         variant={'outline'}
-                        onClick={shareViaSlack}
                         className="flex items-center justify-center gap-3 p-3 lg:p-4 h-auto border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
                     >
                         <div className="w-4 h-4 lg:w-5 lg:h-5 bg-purple-600 rounded text-white text-xs flex items-center justify-center font-bold">S</div>
@@ -179,7 +117,6 @@ function InterviewLink({interview_id,formData}) {
                     </Button>
                     <Button
                         variant={'outline'}
-                        onClick={shareViaWhatsApp}
                         className="flex items-center justify-center gap-3 p-3 lg:p-4 h-auto border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50 rounded-xl transition-all duration-300"
                     >
                         <div className="w-4 h-4 lg:w-5 lg:h-5 bg-purple-600 rounded text-white text-xs flex items-center justify-center font-bold">W</div>
