@@ -53,8 +53,8 @@ export const useCredits = () => {
     calculateCredits();
   }, [user?.email]);
 
-  const refreshCredits = () => {
-    calculateCredits();
+  const refreshCredits = async () => {
+    await calculateCredits();
   };
 
   return {

@@ -89,30 +89,36 @@ function QuestionList({ formData, onCreateLink }) {
     setSaveLoading(true);
     const interview_id = uuidv4();
 
-    const { data, error } = await supabase
-      .from('Interviews')
-      .insert([{
-        jobPosition: formData.jobPosition,
-        jobDescription: formData.jobDescription,
-        duration: formData.duration,
-        type: formData.type,
-        questionList: questionList,
-        userEmail: user.email,
-        interview_id: interview_id,
-      }])
-      .select();
+    try {
+      const { data, error } = await supabase
+        .from('Interviews')
+        .insert([{
+          jobPosition: formData.jobPosition,
+          jobDescription: formData.jobDescription,
+          duration: formData.duration,
+          type: formData.type,
+          questionList: questionList,
+          userEmail: user.email,
+          interview_id: interview_id,
+        }])
+        .select();
 
-    setSaveLoading(false);
-    
-    if (error) {
-      console.error('Error creating interview:', error);
+      if (error) {
+        console.error('Error creating interview:', error);
+        toast.error('Failed to create interview. Please try again.');
+        setSaveLoading(false);
+        return;
+      }
+
+      toast.success('Interview created successfully!');
+      await refreshCredits();
+      onCreateLink(interview_id);
+      setSaveLoading(false);
+    } catch (error) {
+      console.error('Unexpected error:', error);
       toast.error('Failed to create interview. Please try again.');
-      return;
+      setSaveLoading(false);
     }
-
-    toast.success('Interview created successfully!');
-    refreshCredits();
-    onCreateLink(interview_id);
   };
 
   if (!formData?.jobPosition || !formData?.jobDescription) {
