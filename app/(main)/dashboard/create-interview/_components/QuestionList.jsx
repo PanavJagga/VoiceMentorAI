@@ -1,7 +1,7 @@
 'use client';
 
 import axios from 'axios';
-import { Loader2Icon, Crown, CreditCard } from 'lucide-react';
+import { Loader2Icon } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
@@ -10,14 +10,11 @@ import QuestionListContainer from './QuestionListContainer';
 import { supabase } from '@/lib/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from '@/app/provider';
-import { useCredits } from '@/hooks/useCredits';
-import Link from 'next/link';
 
 function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { userCredits, isPremium } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
@@ -114,36 +111,8 @@ function QuestionList({ formData, onCreateLink }) {
         <div className="space-y-6">
           <QuestionListContainer questionList={questionList} />
 
-          {/* Credits Info & Finish Button */}
+          {/* Finish Button */}
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200">
-            {/* Credits Display */}
-            {!isPremium && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="h-6 w-6 text-blue-600" />
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">
-                        Credits Remaining: <span className="text-blue-600">{userCredits}</span>
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        {userCredits > 0 ? 'Each interview uses 1 credit' : 'No credits remaining'}
-                      </p>
-                    </div>
-                  </div>
-                  {userCredits <= 1 && (
-                    <Link href="/premium">
-                      <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
-                        <Crown className="h-4 w-4 mr-2" />
-                        Upgrade
-                      </Button>
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Finish Button */}
             <Button
               onClick={() => handleFinish()}
               disabled={saveLoading}
@@ -152,20 +121,6 @@ function QuestionList({ formData, onCreateLink }) {
               {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
               {saveLoading ? 'Creating Interview...' : 'Finish & Create Interview'}
             </Button>
-
-            {!isPremium && userCredits <= 0 && (
-              <div className="mt-4 text-center">
-                <p className="text-sm text-gray-600 mb-3">
-                  You've used all your free credits. Upgrade to Premium for unlimited interviews!
-                </p>
-                <Link href="/premium">
-                  <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
-                    <Crown className="h-4 w-4 mr-2" />
-                    Go Premium
-                  </Button>
-                </Link>
-              </div>
-            )}
           </div>
         </div>
       )}
