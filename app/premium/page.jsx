@@ -114,7 +114,7 @@ function PremiumPage() {
 
             if (verifyResponse.ok) {
               toast.success('🎉 Premium activated successfully!');
-              router.push('/dashboard');
+              router.push('/');
             } else {
               throw new Error(verifyData.error || 'Payment verification failed');
             }

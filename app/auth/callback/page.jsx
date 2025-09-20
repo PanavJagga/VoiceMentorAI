@@ -34,11 +34,11 @@ export default function AuthCallback() {
         }
 
         if (data.session) {
-          console.log('Session found, redirecting to dashboard');
+          console.log('Session found, redirecting to landing page');
           toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
           // Clean the URL and redirect
           window.history.replaceState({}, document.title, '/auth/callback');
-          router.replace('/dashboard');
+          router.replace('/');
           return;
         }
 
@@ -69,7 +69,7 @@ export default function AuthCallback() {
             toast.success('Successfully signed in! Welcome to VoiceMentorAI!');
             // Clean the URL by removing the hash
             window.history.replaceState({}, document.title, window.location.pathname);
-            router.push('/dashboard');
+            router.push('/');
             return;
           }
         }

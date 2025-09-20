@@ -21,9 +21,9 @@ function Login() {
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
-        console.log('User signed in, redirecting to dashboard');
+        console.log('User signed in, redirecting to landing page');
         toast.success('Logged in successfully!');
-        router.replace('/dashboard');
+        router.replace('/');
       }
     });
 
@@ -36,8 +36,8 @@ function Login() {
           return;
         }
         if (user) {
-          console.log('User already logged in, redirecting to dashboard');
-          router.replace('/dashboard');
+          console.log('User already logged in, redirecting to landing page');
+          router.replace('/');
         }
       } catch (error) {
         console.log('Auth check failed (can be ignored):', error.message);

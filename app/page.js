@@ -46,11 +46,8 @@ export default function VoiceMentorAI() {
       return;
     }
 
-    // Auto-redirect logged-in users
-    if (user?.email) {
-      router.push('/dashboard');
-      return;
-    }
+    // Keep logged-in users on landing page (no auto-redirect)
+    // Users can manually navigate to dashboard if needed
 
     setAuthLoading(false);
   }, [user, router]);
@@ -179,41 +176,48 @@ export default function VoiceMentorAI() {
         </div>
         <div className="flex items-center gap-2">
           {user && (user.picture || user.email) ? (
-            <button
-              onClick={async () => {
-                console.log('Landing page logout clicked');
-                try {
-                  // Sign out from Supabase
-                  console.log('Calling supabase.auth.signOut()');
-                  const { error } = await supabase.auth.signOut();
-                  if (error) {
-                    console.error('Logout error:', error);
+            <>
+              <Link href="/dashboard">
+                <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+                  Dashboard
+                </Button>
+              </Link>
+              <button
+                onClick={async () => {
+                  console.log('Landing page logout clicked');
+                  try {
+                    // Sign out from Supabase
+                    console.log('Calling supabase.auth.signOut()');
+                    const { error } = await supabase.auth.signOut();
+                    if (error) {
+                      console.error('Logout error:', error);
+                      toast.error('Failed to log out. Please try again.');
+                      return;
+                    }
+                    console.log('Supabase signOut successful');
+
+                    // Set flag to prevent auto-redirect to dashboard
+                    sessionStorage.setItem('justLoggedOut', 'true');
+
+                    // Clear user state
+                    setUser && setUser(null);
+
+                    // Show success message
+                    toast.success('Logged out successfully!');
+
+                    // Force page reload to clear any cached data
+                    window.location.reload();
+                  } catch (error) {
+                    console.error('Unexpected logout error:', error);
                     toast.error('Failed to log out. Please try again.');
-                    return;
                   }
-                  console.log('Supabase signOut successful');
-
-                  // Set flag to prevent auto-redirect to dashboard
-                  sessionStorage.setItem('justLoggedOut', 'true');
-
-                  // Clear user state
-                  setUser && setUser(null);
-
-                  // Show success message
-                  toast.success('Logged out successfully!');
-
-                  // Force page reload to clear any cached data
-                  window.location.reload();
-                } catch (error) {
-                  console.error('Unexpected logout error:', error);
-                  toast.error('Failed to log out. Please try again.');
-                }
-              }}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
+                }}
+                className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </>
           ) : (
             <>
               <Link href="/auth" className="hidden sm:block">
