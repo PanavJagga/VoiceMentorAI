@@ -34,6 +34,8 @@ export const DashboardProvider = ({ children }) => {
       if (!error) {
         setInterviewList(data || []);
         setLastRefresh(Date.now());
+        // Trigger credit refresh when interviews are refreshed
+        window.dispatchEvent(new CustomEvent('refreshCredits'));
       }
     } catch (error) {
       console.error('Error fetching interviews:', error);

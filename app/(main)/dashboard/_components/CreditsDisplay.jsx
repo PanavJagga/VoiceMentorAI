@@ -23,10 +23,18 @@ function CreditsDisplay() {
       }
     };
 
+    const handleRefreshCredits = () => {
+      if (user) {
+        refreshCredits();
+      }
+    };
+
     window.addEventListener('refreshDashboard', handleRefreshDashboard);
+    window.addEventListener('refreshCredits', handleRefreshCredits);
 
     return () => {
       window.removeEventListener('refreshDashboard', handleRefreshDashboard);
+      window.removeEventListener('refreshCredits', handleRefreshCredits);
     };
   }, [user, refreshCredits]);
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useUser } from '@/app/provider';
 
@@ -10,7 +10,7 @@ export const useCredits = () => {
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const calculateCredits = async () => {
+  const calculateCredits = useCallback(async () => {
     if (!user?.email) {
       setUserCredits(3);
       setIsPremium(false);
@@ -42,20 +42,32 @@ export const useCredits = () => {
       setUserCredits(remainingCredits);
     } catch (error) {
       console.error('Error calculating credits:', error);
-      setUserCredits(0);
+      setUserCredits(3); // Default to 3 credits on error for new users
       setIsPremium(false);
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.email]);
 
   useEffect(() => {
     calculateCredits();
-  }, [user?.email]);
+  }, [calculateCredits]);
 
-  const refreshCredits = async () => {
+  const refreshCredits = useCallback(async () => {
     await calculateCredits();
-  };
+  }, [calculateCredits]);
+
+  // Listen for custom events to refresh credits
+  useEffect(() => {
+    const handleRefreshCredits = () => {
+      refreshCredits();
+    };
+
+    window.addEventListener('refreshCredits', handleRefreshCredits);
+    return () => {
+      window.removeEventListener('refreshCredits', handleRefreshCredits);
+    };
+  }, [refreshCredits]);
 
   return {
     userCredits,

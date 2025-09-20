@@ -17,10 +17,9 @@ function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { userCredits, isPremium, refreshCredits, canCreateInterview } = useCredits();
+  const { userCredits, isPremium } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
-  const isCreatingInterview = useRef(false);
 
   const generateQuestionList = async () => {
     setLoading(true);
@@ -61,64 +60,28 @@ function QuestionList({ formData, onCreateLink }) {
     }
   }, [formData]);
 
-  // Cleanup effect to reset flags on unmount
-  useEffect(() => {
-    return () => {
-      isCreatingInterview.current = false;
-    };
-  }, []);
-
   const handleFinish = async () => {
-    if (saveLoading) return;
-
-    if (!user?.email) {
-      toast.error('Please log in to create an interview');
-      return;
-    }
-
-    if (!questionList?.length) {
-      toast.error('No questions available');
-      return;
-    }
-
-    if (!canCreateInterview) {
-      toast.error('No credits remaining. Please upgrade to Premium.');
-      return;
-    }
-
     setSaveLoading(true);
     const interview_id = uuidv4();
 
-    try {
-      const { data, error } = await supabase
-        .from('Interviews')
-        .insert([{
-          jobPosition: formData.jobPosition,
-          jobDescription: formData.jobDescription,
-          duration: formData.duration,
-          type: formData.type,
+    const { data, error } = await supabase
+      .from('Interviews')
+      .insert([
+        {
+          ...formData,
           questionList: questionList,
-          userEmail: user.email,
+          userEmail: user?.email,
           interview_id: interview_id,
-        }])
-        .select();
+        },
+      ])
+      .select();
 
-      if (error) {
-        console.error('Error creating interview:', error);
-        toast.error('Failed to create interview. Please try again.');
-        setSaveLoading(false);
-        return;
-      }
-
-      toast.success('Interview created successfully!');
-      await refreshCredits();
-      onCreateLink(interview_id);
-      setSaveLoading(false);
-    } catch (error) {
-      console.error('Unexpected error:', error);
-      toast.error('Failed to create interview. Please try again.');
-      setSaveLoading(false);
-    }
+    setSaveLoading(false);
+    
+    // Trigger credit refresh
+    window.dispatchEvent(new CustomEvent('refreshCredits'));
+    
+    onCreateLink(interview_id);
   };
 
   if (!formData?.jobPosition || !formData?.jobDescription) {
@@ -185,8 +148,6 @@ function QuestionList({ formData, onCreateLink }) {
                 </div>
               </div>
             )}
-
-
 
             {/* Finish Button */}
             <Button
