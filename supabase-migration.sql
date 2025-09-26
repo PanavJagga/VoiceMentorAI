@@ -30,3 +30,17 @@ SET "candidate_name" = "Users"."name",
 FROM "Users"
 WHERE "Interviews"."userEmail" = "Users"."email"
 AND ("Interviews"."candidate_name" IS NULL OR "Interviews"."candidate_email" IS NULL);
+
+-- Add credit system columns to Users table
+ALTER TABLE "Users" 
+ADD COLUMN IF NOT EXISTS "creditsUsed" INTEGER DEFAULT 0;
+
+-- Add usedCredit column to Interviews table to track which interviews used credits
+ALTER TABLE "Interviews" 
+ADD COLUMN IF NOT EXISTS "usedCredit" BOOLEAN DEFAULT false;
+
+-- Update existing interviews to mark them as having used credits (for free users)
+-- This assumes all existing interviews were created by free users
+UPDATE "Interviews" 
+SET "usedCredit" = true
+WHERE "usedCredit" IS NULL;

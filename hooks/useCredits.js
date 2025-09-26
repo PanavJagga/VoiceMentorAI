@@ -21,22 +21,27 @@ export const useCredits = () => {
     try {
       setLoading(true);
 
-      // Get user's premium status and interview count in parallel
-      const [userResult, interviewResult] = await Promise.all([
+      // Get user's premium status and credits used in parallel
+      const [userResult, creditsResult] = await Promise.all([
         supabase
           .from('Users')
-          .select('isPremium')
+          .select('isPremium, creditsUsed')
           .eq('email', user.email)
           .single(),
         supabase
           .from('Interviews')
           .select('id')
           .eq('userEmail', user.email)
+          .eq('usedCredit', true) // Only count interviews that used credits
       ]);
 
       const isPremiumUser = userResult.data?.isPremium || false;
-      const interviewCount = interviewResult.data?.length || 0;
-      const remainingCredits = Math.max(0, 3 - interviewCount);
+      const creditsUsed = userResult.data?.creditsUsed || 0;
+      const creditUsedInterviews = creditsResult.data?.length || 0;
+      
+      // Use the higher of the two values (creditsUsed from user table or counted interviews)
+      const totalCreditsUsed = Math.max(creditsUsed, creditUsedInterviews);
+      const remainingCredits = Math.max(0, 3 - totalCreditsUsed);
 
       setIsPremium(isPremiumUser);
       setUserCredits(remainingCredits);
@@ -57,6 +62,33 @@ export const useCredits = () => {
     await calculateCredits();
   }, [calculateCredits]);
 
+  const updateCredits = useCallback(async (creditChange) => {
+    if (!user?.email || isPremium) {
+      return; // Don't update credits for premium users
+    }
+
+    try {
+      // Update the user's creditsUsed in the database
+      const { error } = await supabase
+        .from('Users')
+        .update({ 
+          creditsUsed: Math.max(0, (userCredits - creditChange) - 3) // Convert to credits used
+        })
+        .eq('email', user.email);
+
+      if (error) {
+        console.error('Error updating credits:', error);
+        throw error;
+      }
+
+      // Update local state
+      setUserCredits(prev => Math.max(0, prev + creditChange));
+    } catch (error) {
+      console.error('Error updating credits:', error);
+      throw error;
+    }
+  }, [user?.email, isPremium, userCredits]);
+
   // Listen for custom events to refresh credits
   useEffect(() => {
     const handleRefreshCredits = () => {
@@ -74,6 +106,7 @@ export const useCredits = () => {
     isPremium,
     loading,
     refreshCredits,
+    updateCredits,
     canCreateInterview: isPremium || userCredits > 0
   };
 };

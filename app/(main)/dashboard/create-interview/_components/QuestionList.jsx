@@ -79,6 +79,7 @@ function QuestionList({ formData, onCreateLink }) {
           questionList: questionList,
           userEmail: user?.email,
           interview_id: interview_id,
+          usedCredit: !isPremium, // Mark if this interview used a credit
         },
       ])
       .select();
@@ -90,7 +91,7 @@ function QuestionList({ formData, onCreateLink }) {
       return; // Stop execution if saving the interview fails
     }
 
-    // 3. If interview creation is successful, update credits
+    // 3. If interview creation is successful, update credits for free users only
     if (!isPremium && data) {
       try {
         await updateCredits(-1); // Decrease credit count by 1
