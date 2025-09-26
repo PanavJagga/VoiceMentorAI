@@ -21,10 +21,10 @@ export const useCredits = () => {
     try {
       setLoading(true);
 
-      // First, try to get user's premium status
+      // Get user's premium status first
       const { data: userData, error: userError } = await supabase
         .from('Users')
-        .select('isPremium, creditsUsed')
+        .select('isPremium')
         .eq('email', user.email)
         .single();
 
@@ -33,7 +33,7 @@ export const useCredits = () => {
       const isPremiumUser = userData?.isPremium || false;
       console.log('Is premium user:', isPremiumUser);
 
-      // If user is premium, set unlimited credits
+      // If user is premium, set unlimited credits and return
       if (isPremiumUser) {
         setIsPremium(true);
         setUserCredits(999); // Set a high number for premium users
@@ -58,7 +58,8 @@ export const useCredits = () => {
       setUserCredits(remainingCredits);
     } catch (error) {
       console.error('Error calculating credits:', error);
-      setUserCredits(3); // Default to 3 credits on error for new users
+      // Default to free user with 3 credits on error
+      setUserCredits(3);
       setIsPremium(false);
     } finally {
       setLoading(false);

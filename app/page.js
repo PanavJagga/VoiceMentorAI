@@ -16,6 +16,7 @@ import {
 import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from './provider';
+import { useCredits } from '@/hooks/useCredits';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from 'sonner';
 import Footer from '@/components/Footer';
@@ -23,6 +24,7 @@ import Footer from '@/components/Footer';
 export default function VoiceMentorAI() {
   const router = useRouter();
   const { user, setUser } = useUser ? useUser() : { user: null, setUser: null };
+  const { isPremium, loading: creditsLoading } = useCredits ? useCredits() : { isPremium: false, loading: false };
   const featuresRef = useRef(null);
   const pricingRef = useRef(null);
   const testimonialsRef = useRef(null);
@@ -384,13 +386,14 @@ export default function VoiceMentorAI() {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section
-        id="pricing"
-        ref={pricingRef}
-        className="w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
-        style={{ fontFamily: 'var(--font-geist-sans)' }}
-      >
+      {/* Pricing Section - Only show for non-premium users */}
+      {!isPremium && !creditsLoading && (
+        <section
+          id="pricing"
+          ref={pricingRef}
+          className="w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
+          style={{ fontFamily: 'var(--font-geist-sans)' }}
+        >
         <div className="w-full max-w-6xl mx-auto">
           <h1
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-4 text-gray-900 px-4"
@@ -514,7 +517,49 @@ export default function VoiceMentorAI() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      )}
+
+      {/* Premium User Section */}
+      {isPremium && !creditsLoading && (
+        <section
+          className="w-full min-h-[40vh] flex flex-col justify-center bg-gradient-to-r from-purple-600 to-blue-600 px-4 md:px-8 py-16 md:py-24"
+          style={{ fontFamily: 'var(--font-geist-sans)' }}
+        >
+          <div className="w-full max-w-4xl mx-auto text-center">
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 md:p-12">
+              <div className="flex justify-center mb-6">
+                <div className="bg-white/20 rounded-full p-4">
+                  <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                Welcome, Premium Member! 🎉
+              </h2>
+              <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
+                You have unlimited access to all premium features. Create as many interviews as you need to ace your next job interview!
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button
+                  onClick={handleDashboardNavigation}
+                  className="bg-white text-purple-600 hover:bg-white/90 px-8 py-3 text-lg font-semibold"
+                >
+                  Go to Dashboard
+                </Button>
+                <Button
+                  onClick={() => router.push('/premium')}
+                  variant="outline"
+                  className="border-white text-white hover:bg-white/10 px-8 py-3 text-lg font-semibold"
+                >
+                  Manage Subscription
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Testimonials Section */}
       <section
