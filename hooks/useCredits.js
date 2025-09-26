@@ -21,29 +21,40 @@ export const useCredits = () => {
     try {
       setLoading(true);
 
-      // Get user's premium status and credits used in parallel
-      const [userResult, creditsResult] = await Promise.all([
-        supabase
-          .from('Users')
-          .select('isPremium, creditsUsed')
-          .eq('email', user.email)
-          .single(),
-        supabase
-          .from('Interviews')
-          .select('id')
-          .eq('userEmail', user.email)
-          .eq('usedCredit', true) // Only count interviews that used credits
-      ]);
+      // First, try to get user's premium status
+      const { data: userData, error: userError } = await supabase
+        .from('Users')
+        .select('isPremium, creditsUsed')
+        .eq('email', user.email)
+        .single();
 
-      const isPremiumUser = userResult.data?.isPremium || false;
-      const creditsUsed = userResult.data?.creditsUsed || 0;
-      const creditUsedInterviews = creditsResult.data?.length || 0;
-      
-      // Use the higher of the two values (creditsUsed from user table or counted interviews)
-      const totalCreditsUsed = Math.max(creditsUsed, creditUsedInterviews);
-      const remainingCredits = Math.max(0, 3 - totalCreditsUsed);
+      console.log('User data from database:', userData, 'Error:', userError);
 
-      setIsPremium(isPremiumUser);
+      const isPremiumUser = userData?.isPremium || false;
+      console.log('Is premium user:', isPremiumUser);
+
+      // If user is premium, set unlimited credits
+      if (isPremiumUser) {
+        setIsPremium(true);
+        setUserCredits(999); // Set a high number for premium users
+        setLoading(false);
+        return;
+      }
+
+      // For free users, calculate credits based on interview count
+      const { data: interviews, error: interviewError } = await supabase
+        .from('Interviews')
+        .select('id')
+        .eq('userEmail', user.email);
+
+      console.log('Interviews data:', interviews, 'Error:', interviewError);
+
+      const interviewCount = interviews?.length || 0;
+      const remainingCredits = Math.max(0, 3 - interviewCount);
+
+      console.log('Interview count:', interviewCount, 'Remaining credits:', remainingCredits);
+
+      setIsPremium(false);
       setUserCredits(remainingCredits);
     } catch (error) {
       console.error('Error calculating credits:', error);

@@ -18,7 +18,13 @@ function QuestionList({ formData, onCreateLink }) {
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
   // We need the updateCredits function from the hook
-  const { userCredits, isPremium, updateCredits } = useCredits(); 
+  const { userCredits, isPremium, updateCredits, loading: creditsLoading } = useCredits();
+  
+  // Debug logging
+  console.log('QuestionList - User:', user?.email);
+  console.log('QuestionList - isPremium:', isPremium);
+  console.log('QuestionList - userCredits:', userCredits);
+  console.log('QuestionList - creditsLoading:', creditsLoading); 
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
@@ -144,8 +150,8 @@ function QuestionList({ formData, onCreateLink }) {
 
           {/* Credits Info & Finish Button */}
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200">
-            {/* Credits Display */}
-            {!isPremium && (
+            {/* Credits Display - Only show for free users and when not loading */}
+            {!isPremium && !creditsLoading && (
               <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -174,16 +180,17 @@ function QuestionList({ formData, onCreateLink }) {
             {/* Finish Button */}
             <Button
               onClick={handleFinish}
-              disabled={saveLoading || (!isPremium && userCredits <= 0)}
+              disabled={saveLoading || creditsLoading || (!isPremium && userCredits <= 0)}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
               {saveLoading ? 'Creating Interview...' :
+                creditsLoading ? 'Loading...' :
                 (!isPremium && userCredits <= 0) ? 'No Credits Available' :
                 'Finish & Create Interview'}
             </Button>
 
-            {!isPremium && userCredits <= 0 && (
+            {!isPremium && !creditsLoading && userCredits <= 0 && (
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
                   You've used all your free credits. Upgrade to Premium for unlimited interviews!
