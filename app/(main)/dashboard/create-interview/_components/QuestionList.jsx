@@ -20,14 +20,6 @@ function QuestionList({ formData, onCreateLink }) {
   // We need the updateCredits function from the hook
   const { userCredits, isPremium, updateCredits, loading: creditsLoading } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
-  
-  // Debug logging (safe - after state declarations)
-  console.log('QuestionList - User:', user?.email);
-  console.log('QuestionList - isPremium:', isPremium);
-  console.log('QuestionList - userCredits:', userCredits);
-  console.log('QuestionList - creditsLoading:', creditsLoading);
-  console.log('QuestionList - saveLoading:', saveLoading);
-  console.log('QuestionList - Button should be disabled:', saveLoading || (creditsLoading && !isPremium) || (!isPremium && userCredits <= 0)); 
   const isMountedAndCalled = useRef(false);
 
   const generateQuestionList = async () => {
@@ -38,8 +30,6 @@ function QuestionList({ formData, onCreateLink }) {
       });
 
       const rawText = response.data.raw;
-      console.log('✅ Raw from Gemini:', rawText);
-
       const cleaned = rawText.replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(cleaned);
 
@@ -49,7 +39,6 @@ function QuestionList({ formData, onCreateLink }) {
 
       setQuestionList(uniqueQuestions);
     } catch (error) {
-      console.error('❌ Error parsing response:', error);
       toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
@@ -71,52 +60,37 @@ function QuestionList({ formData, onCreateLink }) {
     setSaveLoading(true);
     const interview_id = uuidv4();
 
-    try {
-      // 1. Check if the user has credits before proceeding, even though the button is disabled.
-      if (!isPremium && userCredits <= 0) {
-        toast.error('You do not have enough credits to create an interview.');
-        return;
-      }
-
-      // 2. Insert interview first
-      const { data, error } = await supabase
-        .from('Interviews')
-        .insert([
-          {
-            ...formData,
-            questionList: questionList,
-            userEmail: user?.email,
-            interview_id: interview_id,
-            usedCredit: !isPremium, // Mark if this interview used a credit
-          },
-        ])
-        .select();
-
-      if (error) {
-        console.error('❌ Error creating interview:', error);
-        toast.error('Failed to create interview. Please try again.');
-        return; // Stop execution if saving the interview fails
-      }
-
-      // 3. If interview creation is successful, update credits for free users only
-      if (!isPremium && data) {
-        try {
-          await updateCredits(-1); // Decrease credit count by 1
-        } catch (creditError) {
-          console.error('❌ Error updating credits:', creditError);
-          // Display a non-critical error about credits to the user.
-          toast.warning('Interview created, but there was an issue updating your credits. Please refresh.');
-        }
-      }
-
-      // 4. Navigate to the interview link
-      onCreateLink(interview_id);
-    } catch (error) {
-      console.error('❌ Unexpected error in handleFinish:', error);
-      toast.error('An unexpected error occurred. Please try again.');
-    } finally {
+    // Allow premium without checks; free users must have credits > 0
+    if (!isPremium && !creditsLoading && userCredits <= 0) {
+      toast.error('You do not have enough credits to create an interview.');
       setSaveLoading(false);
+      return;
     }
+
+    const { error } = await supabase
+      .from('Interviews')
+      .insert([
+        {
+          ...formData,
+          questionList: questionList,
+          userEmail: user?.email,
+          interview_id: interview_id,
+          usedCredit: !isPremium,
+        },
+      ]);
+
+    setSaveLoading(false);
+    if (error) {
+      toast.error('Failed to create interview. Please try again.');
+      return;
+    }
+
+    // Best-effort credit update; do not block navigation
+    if (!isPremium) {
+      try { await updateCredits(-1); } catch (_) {}
+    }
+
+    onCreateLink(interview_id);
   };
 
   if (!formData?.jobPosition || !formData?.jobDescription) {
@@ -157,7 +131,7 @@ function QuestionList({ formData, onCreateLink }) {
 
           {/* Credits Info & Finish Button */}
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200">
-            {/* Credits Display - Only show for free users */}
+            {/* Credits Display - Always show for free users (hide only for premium) */}
             {!isPremium && (
               <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
                 <div className="flex items-center justify-between">
@@ -187,13 +161,12 @@ function QuestionList({ formData, onCreateLink }) {
             {/* Finish Button */}
             <Button
               onClick={handleFinish}
-              disabled={saveLoading || (creditsLoading && !isPremium) || (!isPremium && userCredits <= 0)}
+              disabled={saveLoading || (!isPremium && !creditsLoading && userCredits <= 0)}
               className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveLoading && <Loader2 className="animate-spin mr-3 h-5 w-5" />}
               {saveLoading ? 'Creating Interview...' :
-                (creditsLoading && !isPremium) ? 'Loading...' :
-                (!isPremium && userCredits <= 0) ? 'No Credits Available' :
+                (!isPremium && !creditsLoading && userCredits <= 0) ? 'No Credits Available' :
                 'Finish & Create Interview'}
             </Button>
 
