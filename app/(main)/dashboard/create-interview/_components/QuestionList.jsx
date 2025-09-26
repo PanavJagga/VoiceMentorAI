@@ -19,15 +19,15 @@ function QuestionList({ formData, onCreateLink }) {
   const { user } = useUser();
   // We need the updateCredits function from the hook
   const { userCredits, isPremium, updateCredits, loading: creditsLoading } = useCredits();
+  const [saveLoading, setSaveLoading] = useState(false);
   
-  // Debug logging
+  // Debug logging (safe - after state declarations)
   console.log('QuestionList - User:', user?.email);
   console.log('QuestionList - isPremium:', isPremium);
   console.log('QuestionList - userCredits:', userCredits);
   console.log('QuestionList - creditsLoading:', creditsLoading);
   console.log('QuestionList - saveLoading:', saveLoading);
   console.log('QuestionList - Button should be disabled:', saveLoading || (creditsLoading && !isPremium) || (!isPremium && userCredits <= 0)); 
-  const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
   const generateQuestionList = async () => {
