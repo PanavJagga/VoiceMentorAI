@@ -30,29 +30,6 @@ function QuestionList({ formData, onCreateLink }) {
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
-  // Reliability helpers
-  const withTimeout = async (promise, ms, label) => {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error(`${label || 'Operation'} timed out`)), ms)
-      ),
-    ]);
-  };
-
-  const retry = async (fn, attempts = 2, delayMs = 800) => {
-    let lastErr;
-    for (let i = 0; i < attempts; i++) {
-      try {
-        return await fn();
-      } catch (err) {
-        lastErr = err;
-        await new Promise(r => setTimeout(r, delayMs));
-      }
-    }
-    throw lastErr;
-  };
-
   const generateQuestionList = async () => {
     setLoading(true);
     try {
@@ -101,27 +78,19 @@ function QuestionList({ formData, onCreateLink }) {
         return;
       }
 
-      // 2. Insert interview first with timeout + retry
-      const insertOnce = async () => {
-        return withTimeout(
-          supabase
-            .from('Interviews')
-            .insert([
-              {
-                ...formData,
-                questionList: questionList,
-                userEmail: user?.email,
-                interview_id: interview_id,
-                usedCredit: !isPremium,
-              },
-            ])
-            .select(),
-          12000,
-          'Saving interview'
-        );
-      };
-
-      const { data, error } = await retry(insertOnce, 3, 1000);
+      // 2. Insert interview first
+      const { data, error } = await supabase
+        .from('Interviews')
+        .insert([
+          {
+            ...formData,
+            questionList: questionList,
+            userEmail: user?.email,
+            interview_id: interview_id,
+            usedCredit: !isPremium, // Mark if this interview used a credit
+          },
+        ])
+        .select();
 
       if (error) {
         console.error('❌ Error creating interview:', error);
@@ -144,7 +113,7 @@ function QuestionList({ formData, onCreateLink }) {
       onCreateLink(interview_id);
     } catch (error) {
       console.error('❌ Unexpected error in handleFinish:', error);
-      toast.error(error?.message || 'An unexpected error occurred. Please try again.');
+      toast.error('An unexpected error occurred. Please try again.');
     } finally {
       setSaveLoading(false);
     }
