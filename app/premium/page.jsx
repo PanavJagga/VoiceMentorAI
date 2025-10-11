@@ -114,7 +114,10 @@ function PremiumPage() {
 
             if (verifyResponse.ok) {
               toast.success('🎉 Premium activated successfully!');
-              router.push('/');
+              // Trigger credit refresh events
+              window.dispatchEvent(new CustomEvent('refreshCredits'));
+              window.dispatchEvent(new CustomEvent('refreshDashboard'));
+              router.push('/dashboard');
             } else {
               throw new Error(verifyData.error || 'Payment verification failed');
             }

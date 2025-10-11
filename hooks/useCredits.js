@@ -41,18 +41,19 @@ export const useCredits = () => {
         return;
       }
 
-      // For free users, calculate credits based on interview count
+      // For free users, calculate credits based on interviews that used credits
       const { data: interviews, error: interviewError } = await supabase
         .from('Interviews')
         .select('id')
-        .eq('userEmail', user.email);
+        .eq('userEmail', user.email)
+        .eq('usedCredit', true);
 
       console.log('Interviews data:', interviews, 'Error:', interviewError);
 
-      const interviewCount = interviews?.length || 0;
-      const remainingCredits = Math.max(0, 3 - interviewCount);
+      const creditUsedCount = interviews?.length || 0;
+      const remainingCredits = Math.max(0, 3 - creditUsedCount);
 
-      console.log('Interview count:', interviewCount, 'Remaining credits:', remainingCredits);
+      console.log('Credit used count:', creditUsedCount, 'Remaining credits:', remainingCredits);
 
       setIsPremium(false);
       setUserCredits(remainingCredits);
@@ -80,26 +81,18 @@ export const useCredits = () => {
     }
 
     try {
-      // Update the user's creditsUsed in the database
-      const { error } = await supabase
-        .from('Users')
-        .update({ 
-          creditsUsed: Math.max(0, (userCredits - creditChange) - 3) // Convert to credits used
-        })
-        .eq('email', user.email);
-
-      if (error) {
-        console.error('Error updating credits:', error);
-        throw error;
-      }
-
-      // Update local state
+      // For credit deduction, we don't need to update the Users table
+      // The credit calculation is based on interviews with usedCredit=true
+      // Just update local state and refresh from database
       setUserCredits(prev => Math.max(0, prev + creditChange));
+      
+      // Refresh credits from database to ensure accuracy
+      await calculateCredits();
     } catch (error) {
       console.error('Error updating credits:', error);
       throw error;
     }
-  }, [user?.email, isPremium, userCredits]);
+  }, [user?.email, isPremium, calculateCredits]);
 
   // Listen for custom events to refresh credits
   useEffect(() => {

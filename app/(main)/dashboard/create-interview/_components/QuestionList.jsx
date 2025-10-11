@@ -55,38 +55,53 @@ function QuestionList({ formData, onCreateLink }) {
 
   // Handle finish & create interview
   const handleFinish = async () => {
-    setSaveLoading(true);
-    const interview_id = uuidv4();
-
-    // Insert interview into Supabase (with select for reliability)
-    const { data, error } = await supabase
-      .from('Interviews')
-      .insert([
-        {
-          ...formData,
-          questionList: questionList,
-          userEmail: user?.email,
-          interview_id: interview_id,
-          usedCredit: !isPremium,
-        },
-      ])
-      .select();
-
-    setSaveLoading(false);
-
-    if (error) {
-      toast.error('Failed to create interview. Please try again.');
+    // Validate credits before creating interview
+    if (!isPremium && userCredits <= 0) {
+      toast.error('No credits remaining. Please upgrade to Premium to create more interviews.');
       return;
     }
 
-    // Navigate to interview link immediately
-    onCreateLink(interview_id);
+    setSaveLoading(true);
+    const interview_id = uuidv4();
 
-    // Update credits asynchronously (do not block UI)
-    if (!isPremium) {
-      try {
-        await updateCredits(-1);
-      } catch (_) {}
+    try {
+      // Insert interview into Supabase (with select for reliability)
+      const { data, error } = await supabase
+        .from('Interviews')
+        .insert([
+          {
+            ...formData,
+            questionList: questionList,
+            userEmail: user?.email,
+            interview_id: interview_id,
+            usedCredit: !isPremium,
+          },
+        ])
+        .select();
+
+      if (error) {
+        toast.error('Failed to create interview. Please try again.');
+        return;
+      }
+
+      // Update credits BEFORE navigation (for free users)
+      if (!isPremium) {
+        try {
+          await updateCredits(-1);
+          // Trigger credit refresh event immediately
+          window.dispatchEvent(new CustomEvent('refreshCredits'));
+        } catch (error) {
+          console.error('Error updating credits:', error);
+        }
+      }
+
+      // Navigate to interview link after credit deduction
+      onCreateLink(interview_id);
+    } catch (error) {
+      console.error('Error creating interview:', error);
+      toast.error('Failed to create interview. Please try again.');
+    } finally {
+      setSaveLoading(false);
     }
   };
 

@@ -8,11 +8,13 @@ import FormContainer from "./_components/FormContainer";
 import QuestionList from "./_components/QuestionList";
 import { toast } from "sonner";
 import InterviewLink from "./_components/InterviewLink";
+import { useCredits } from "@/hooks/useCredits";
 
 function CreateInterviewContent() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [interviewId,setInterviewId]=useState();
+  const { userCredits, isPremium, loading: creditsLoading } = useCredits();
   
   const [formData, setFormData] = useState({
     jobPosition: "",
@@ -33,6 +35,12 @@ function CreateInterviewContent() {
 
     if (!jobPosition || !jobDescription || !duration || type.length === 0) {
       toast("Please enter all details");
+      return;
+    }
+
+    // Check credits before proceeding to question generation
+    if (!isPremium && userCredits <= 0) {
+      toast.error("No credits remaining. Please upgrade to Premium to create more interviews.");
       return;
     }
 

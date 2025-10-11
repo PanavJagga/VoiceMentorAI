@@ -27,10 +27,11 @@ function InterviewLink({interview_id,formData}) {
     }
 
     const handleBackToDashboard = () => {
-        // Force refresh the dashboard by navigating to it
-        router.push('/dashboard');
-        // Trigger a custom event to refresh the interview list
+        // Trigger refresh events before navigation
         window.dispatchEvent(new CustomEvent('refreshDashboard'));
+        window.dispatchEvent(new CustomEvent('refreshCredits'));
+        // Navigate to dashboard
+        router.push('/dashboard');
     }
 
 

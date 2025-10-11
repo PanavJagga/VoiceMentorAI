@@ -10,10 +10,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { InterviewType } from "../../../../../lib/Constants";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CreditCard, Crown } from "lucide-react";
+import { useCredits } from "@/hooks/useCredits";
+import Link from "next/link";
 
 function FormContainer({ onHandleInputChange, GoToNext }) {
   const [selectedTypes, setSelectedTypes] = useState([]);
+  const { userCredits, isPremium, loading: creditsLoading } = useCredits();
 
   useEffect(() => {
     onHandleInputChange("type", selectedTypes);
@@ -108,16 +111,62 @@ function FormContainer({ onHandleInputChange, GoToNext }) {
         </div>
       </div>
 
+      {/* Credits Info */}
+      {!isPremium && (
+        <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <CreditCard className="h-6 w-6 text-blue-600" />
+              <div>
+                <p className="text-sm font-semibold text-gray-900">
+                  Credits Remaining:{' '}
+                  <span className="text-blue-600">
+                    {creditsLoading ? '...' : userCredits}
+                  </span>
+                </p>
+                <p className="text-xs text-gray-600">
+                  {userCredits > 0 ? 'Each interview uses 1 credit' : 'No credits remaining'}
+                </p>
+              </div>
+            </div>
+            {!creditsLoading && userCredits <= 0 && (
+              <Link href="/premium">
+                <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
+                  <Crown className="h-4 w-4 mr-2" /> Upgrade
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Generate Button */}
       <div className="flex justify-center pt-4">
         <Button
           onClick={()=>GoToNext()}
-          className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white px-6 sm:px-8 py-3 lg:py-4 text-base lg:text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+          disabled={!isPremium && !creditsLoading && userCredits <= 0}
+          className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white px-6 sm:px-8 py-3 lg:py-4 text-base lg:text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Generate Questions
+          {!isPremium && !creditsLoading && userCredits <= 0
+            ? 'No Credits Available'
+            : 'Generate Questions'
+          }
           <ArrowRight className="ml-2 lg:ml-3 h-4 w-4 lg:h-5 lg:w-5" />
         </Button>
       </div>
+
+      {!isPremium && !creditsLoading && userCredits <= 0 && (
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600 mb-3">
+            You've used all your free credits. Upgrade to Premium for unlimited interviews!
+          </p>
+          <Link href="/premium">
+            <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
+              <Crown className="h-4 w-4 mr-2" /> Go Premium
+            </Button>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
