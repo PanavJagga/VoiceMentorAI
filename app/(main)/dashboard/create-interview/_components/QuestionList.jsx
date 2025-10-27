@@ -1,8 +1,7 @@
 'use client';
 
 import axios from 'axios';
-import { Loader2Icon, Crown, CreditCard } from 'lucide-react';
-import { Loader2 } from 'lucide-react';
+import { Loader2Icon, Crown, CreditCard, Loader2 } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -17,47 +16,56 @@ function QuestionList({ formData, onCreateLink }) {
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState([]);
   const { user } = useUser();
-  const { userCredits, isPremium, updateCredits, loading: creditsLoading } = useCredits();
+  const {
+    userCredits,
+    isPremium,
+    updateCredits,
+    refreshCredits,
+    loading: creditsLoading,
+  } = useCredits();
   const [saveLoading, setSaveLoading] = useState(false);
   const isMountedAndCalled = useRef(false);
 
-  // Generate AI questions
-  const generateQuestionList = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.post('/api/ai-model', { ...formData });
-      const rawText = response.data.raw;
-      console.log('✅ Raw from Gemini:', rawText);
-
-      const cleaned = rawText.replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-
-      const uniqueQuestions = Array.from(
-        new Map(parsed.interviewQuestions.map((q) => [q.question, q])).values()
-      );
-
-      setQuestionList(uniqueQuestions);
-    } catch (error) {
-      console.error('❌ Error parsing response:', error);
-      toast.error('Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Only generate once
+  // ✅ Generate AI question list once
   useEffect(() => {
+    const generateQuestionList = async () => {
+      setLoading(true);
+      try {
+        const response = await axios.post('/api/ai-model', { ...formData });
+        const rawText = response.data.raw || '';
+        console.log('✅ Raw from Gemini:', rawText);
+
+        const cleaned = rawText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        const uniqueQuestions = Array.from(
+          new Map(parsed.interviewQuestions.map((q) => [q.question, q])).values()
+        );
+
+        setQuestionList(uniqueQuestions);
+      } catch (error) {
+        console.error('❌ Error generating questions:', error);
+        toast.error('Something went wrong while generating questions.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (formData?.jobPosition && formData?.jobDescription && !isMountedAndCalled.current) {
       isMountedAndCalled.current = true;
       generateQuestionList();
     }
   }, [formData]);
 
-  // Handle finish & create interview
+  // ✅ Handle Finish Interview
   const handleFinish = async () => {
-    // Validate credits before creating interview
+    if (!user) {
+      toast.error('Please log in first.');
+      return;
+    }
+
     if (!isPremium && userCredits <= 0) {
-      toast.error('No credits remaining. Please upgrade to Premium to create more interviews.');
+      toast.error('No credits remaining. Please upgrade to Premium.');
       return;
     }
 
@@ -65,56 +73,54 @@ function QuestionList({ formData, onCreateLink }) {
     const interview_id = uuidv4();
 
     try {
-      // Insert interview into Supabase (with select for reliability)
-      const { data, error } = await supabase
-        .from('Interviews')
-        .insert([
-          {
-            ...formData,
-            questionList: questionList,
-            userEmail: user?.email,
-            interview_id: interview_id,
-            usedCredit: !isPremium,
-          },
-        ])
-        .select();
-
-      if (error) {
-        toast.error('Failed to create interview. Please try again.');
-        return;
-      }
-
-      // Update credits BEFORE navigation (for free users)
+      // 1️⃣ Deduct credit immediately for free users to avoid delay hangs
       if (!isPremium) {
         try {
           await updateCredits(-1);
-          // Trigger credit refresh event immediately
           window.dispatchEvent(new CustomEvent('refreshCredits'));
-        } catch (error) {
-          console.error('Error updating credits:', error);
+        } catch (creditError) {
+          console.error('Credit deduction failed:', creditError);
+          toast.error('Unable to update credits. Try again.');
+          setSaveLoading(false);
+          return;
         }
       }
 
-      // Navigate to interview link after credit deduction
+      // 2️⃣ Insert interview into Supabase
+      const { error } = await supabase.from('Interviews').insert([
+        {
+          ...formData,
+          questionList,
+          userEmail: user.email,
+          interview_id,
+          usedCredit: !isPremium,
+        },
+      ]);
+
+      if (error) throw error;
+
+      // 3️⃣ Refresh local credit data for smooth UI sync
+      if (!isPremium && refreshCredits) await refreshCredits();
+
+      // 4️⃣ Redirect to interview link
       onCreateLink(interview_id);
-    } catch (error) {
-      console.error('Error creating interview:', error);
-      toast.error('Failed to create interview. Please try again.');
+    } catch (err) {
+      console.error('❌ Error creating interview:', err);
+      toast.error('Something went wrong. Please try again.');
+      // Refund credit if interview creation failed
+      if (!isPremium) await updateCredits(+1);
     } finally {
       setSaveLoading(false);
     }
   };
 
   if (!formData?.jobPosition || !formData?.jobDescription) {
-    return (
-      <div className="p-10 text-red-500">
-        Job position and description are required.
-      </div>
-    );
+    return <div className="p-10 text-red-500">Job position and description are required.</div>;
   }
 
   return (
     <div>
+      {/* ✅ AI Loading State */}
       {loading && (
         <div className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl p-6 lg:p-8 shadow-xl">
           <div className="flex flex-col sm:flex-row items-center gap-4 lg:gap-6">
@@ -126,7 +132,7 @@ function QuestionList({ formData, onCreateLink }) {
                 Generating Interview Questions
               </h2>
               <p className="text-gray-600 leading-relaxed text-sm lg:text-base">
-                Our AI is crafting personalized questions based on your job position and requirements.
+                Our AI is crafting personalized questions based on your job details.
               </p>
               <div className="mt-3 flex items-center justify-center sm:justify-start gap-2">
                 <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
@@ -139,11 +145,12 @@ function QuestionList({ formData, onCreateLink }) {
         </div>
       )}
 
+      {/* ✅ Questions Loaded */}
       {!loading && questionList.length > 0 && (
         <div className="space-y-6">
           <QuestionListContainer questionList={questionList} />
 
-          {/* Credits Info & Finish Button */}
+          {/* ✅ Credit Info + Finish Button */}
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200">
             {!isPremium && (
               <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
@@ -164,7 +171,10 @@ function QuestionList({ formData, onCreateLink }) {
                   </div>
                   {!creditsLoading && userCredits <= 1 && (
                     <Link href="/premium">
-                      <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
+                      <Button
+                        size="sm"
+                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                      >
                         <Crown className="h-4 w-4 mr-2" /> Upgrade
                       </Button>
                     </Link>
@@ -173,7 +183,7 @@ function QuestionList({ formData, onCreateLink }) {
               </div>
             )}
 
-            {/* Finish Button */}
+            {/* ✅ Finish Button */}
             <Button
               onClick={handleFinish}
               disabled={saveLoading || (!isPremium && !creditsLoading && userCredits <= 0)}
@@ -187,10 +197,11 @@ function QuestionList({ formData, onCreateLink }) {
                 : 'Finish & Create Interview'}
             </Button>
 
+            {/* ✅ No Credits Left */}
             {!isPremium && !creditsLoading && userCredits <= 0 && (
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
-                  You've used all your free credits. Upgrade to Premium for unlimited interviews!
+                  You’ve used all your free credits. Upgrade to Premium for unlimited interviews!
                 </p>
                 <Link href="/premium">
                   <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
@@ -207,4 +218,3 @@ function QuestionList({ formData, onCreateLink }) {
 }
 
 export default QuestionList;
-
