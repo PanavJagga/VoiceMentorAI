@@ -38,7 +38,7 @@ function CreditsDisplay() {
     };
   }, [user, refreshCredits]);
 
-  // Also refresh credits when window gains focus
+  // Refresh credits on browser lifecycle changes (focus, visibility)
   useEffect(() => {
     const handleFocus = () => {
       if (user) {
@@ -58,6 +58,29 @@ function CreditsDisplay() {
     return () => {
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [user, refreshCredits]);
+
+  // Refresh credits when navigating via browser history/back buttons
+  useEffect(() => {
+    const handlePageShow = () => {
+      if (user) {
+        refreshCredits();
+      }
+    };
+
+    const handlePopState = () => {
+      if (user) {
+        refreshCredits();
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', handlePopState);
     };
   }, [user, refreshCredits]);
 

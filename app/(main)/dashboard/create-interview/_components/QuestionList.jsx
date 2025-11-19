@@ -152,7 +152,7 @@ function QuestionList({ formData, onCreateLink }) {
 
           {/* ✅ Credit Info + Finish Button */}
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200">
-            {!isPremium && (
+            {!isPremium && !creditsLoading && (
               <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -161,7 +161,7 @@ function QuestionList({ formData, onCreateLink }) {
                       <p className="text-sm font-semibold text-gray-900">
                         Credits Remaining:{' '}
                         <span className="text-blue-600">
-                          {creditsLoading ? '...' : userCredits}
+                          {userCredits}
                         </span>
                       </p>
                       <p className="text-xs text-gray-600">
@@ -169,7 +169,7 @@ function QuestionList({ formData, onCreateLink }) {
                       </p>
                     </div>
                   </div>
-                  {!creditsLoading && userCredits <= 1 && (
+                  {userCredits <= 1 && (
                     <Link href="/premium">
                       <Button
                         size="sm"

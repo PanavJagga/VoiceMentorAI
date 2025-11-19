@@ -111,8 +111,8 @@ function FormContainer({ onHandleInputChange, GoToNext }) {
         </div>
       </div>
 
-      {/* Credits Info */}
-      {!isPremium && (
+      {/* Credits Info (free users only, once credits finished loading) */}
+      {!isPremium && !creditsLoading && (
         <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -121,7 +121,7 @@ function FormContainer({ onHandleInputChange, GoToNext }) {
                 <p className="text-sm font-semibold text-gray-900">
                   Credits Remaining:{' '}
                   <span className="text-blue-600">
-                    {creditsLoading ? '...' : userCredits}
+                    {userCredits}
                   </span>
                 </p>
                 <p className="text-xs text-gray-600">
@@ -129,7 +129,7 @@ function FormContainer({ onHandleInputChange, GoToNext }) {
                 </p>
               </div>
             </div>
-            {!creditsLoading && userCredits <= 0 && (
+            {userCredits <= 0 && (
               <Link href="/premium">
                 <Button size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white">
                   <Crown className="h-4 w-4 mr-2" /> Upgrade
