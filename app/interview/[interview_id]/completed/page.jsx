@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader2Icon, XCircle, ThumbsUp, ThumbsDown, User, Mail, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,7 @@ const CompletedInterview = () => {
   const { interview_id } = useParams();
   const router = useRouter();
   const { user } = useUser();
+  const userRef = useRef(user);
   // No need to create a client here, as it's already imported
 
   const [feedbackList, setFeedbackList] = useState([]);
@@ -65,36 +66,55 @@ const CompletedInterview = () => {
   };
 
   useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  useEffect(() => {
+    if (!interview_id) return;
+
     let mounted = true;
 
     const getFeedback = async () => {
       if (!mounted) return;
 
-      // Check if this is the test mock case
-      if (interview_id === 'test-mock-id') {
-        const mockFeedback = sessionStorage.getItem('mockFeedback');
-        const mockInterviewDetails = sessionStorage.getItem('mockInterviewDetails');
-        
-        if (mockFeedback) {
-          try {
-            const parsedMockFeedback = JSON.parse(mockFeedback);
-            if (mounted) {
-              setFeedbackList([{
-                reviewer: 'AI Recruiter',
-                candidateName: 'Panav',
-                candidateEmail: 'panav@gmail.com',
-                feedbackDate: new Date(),
-                sessionNumber: 1,
-                ...parsedMockFeedback.feedback
-              }]);
-              
-              // Set mock interview details
-              if (mockInterviewDetails) {
-                try {
-                  const parsedDetails = JSON.parse(mockInterviewDetails);
-                  setInterviewDetails(parsedDetails);
-                } catch (error) {
-                  console.error('Error parsing mock interview details:', error);
+      setLoading(true);
+
+      try {
+        // Check if this is the test mock case
+        if (interview_id === 'test-mock-id') {
+          const mockFeedback = sessionStorage.getItem('mockFeedback');
+          const mockInterviewDetails = sessionStorage.getItem('mockInterviewDetails');
+          
+          if (mockFeedback) {
+            try {
+              const parsedMockFeedback = JSON.parse(mockFeedback);
+              if (mounted) {
+                setFeedbackList([{
+                  reviewer: 'AI Recruiter',
+                  candidateName: 'Panav',
+                  candidateEmail: 'panav@gmail.com',
+                  feedbackDate: new Date(),
+                  sessionNumber: 1,
+                  ...parsedMockFeedback.feedback
+                }]);
+                
+                // Set mock interview details
+                if (mockInterviewDetails) {
+                  try {
+                    const parsedDetails = JSON.parse(mockInterviewDetails);
+                    setInterviewDetails(parsedDetails);
+                  } catch (error) {
+                    console.error('Error parsing mock interview details:', error);
+                    // Fallback to default mock details
+                    setInterviewDetails({
+                      candidateName: 'Panav',
+                      candidateEmail: 'panav@gmail.com',
+                      interviewDate: new Date(),
+                      sessionNumber: 1,
+                      jobPosition: 'Software Engineer'
+                    });
+                  }
+                } else {
                   // Fallback to default mock details
                   setInterviewDetails({
                     candidateName: 'Panav',
@@ -104,118 +124,111 @@ const CompletedInterview = () => {
                     jobPosition: 'Software Engineer'
                   });
                 }
-              } else {
-                // Fallback to default mock details
-                setInterviewDetails({
-                  candidateName: 'Panav',
-                  candidateEmail: 'panav@gmail.com',
-                  interviewDate: new Date(),
-                  sessionNumber: 1,
-                  jobPosition: 'Software Engineer'
-                });
+              }
+            } catch (error) {
+              console.error('Error parsing mock feedback:', error);
+            }
+          }
+          return;
+        }
+
+        const fallbackUser = userRef.current;
+
+        // Get interview details from the Interviews table
+        const { data: interviewData, error: interviewError } = await supabase
+          .from('Interviews')
+          .select('created_at, jobPosition, candidate_name, candidate_email, session_number')
+          .eq('interview_id', interview_id)
+          .single();
+
+        if (interviewError && interviewError.code !== 'PGRST116') {
+          console.error("Error fetching interview details:", interviewError);
+        }
+
+        if (interviewData && mounted) {
+          setInterviewDetails({
+            candidateName: interviewData.candidate_name || fallbackUser?.name || 'Unknown Candidate',
+            candidateEmail: interviewData.candidate_email || fallbackUser?.email || 'No email provided',
+            interviewDate: interviewData.created_at,
+            jobPosition: interviewData.jobPosition,
+            sessionNumber: interviewData.session_number || 1
+          });
+        }
+
+        const { data, error } = await supabase
+          .from('interview-feedback')
+          .select('userName, userEmail, feedback, created_at')
+          .eq('interview_id', interview_id);
+
+        if (!mounted) return;
+
+        if (error) {
+          console.error("Error fetching feedback from Supabase:", error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          console.log('Raw feedback data from DB:', data);
+
+          // Sort all feedback by created_at date (oldest first) to get the sequence
+          // This will be specific to THIS interview_id only
+          const sortedData = data.sort((a, b) => 
+            new Date(a.created_at) - new Date(b.created_at)
+          );
+
+          const parsed = sortedData.map((entry, index) => {
+            let parsedFeedback = entry.feedback;
+
+            // Handle different feedback data structures
+            if (parsedFeedback) {
+              // If feedback has a nested 'feedback' property (from AI response)
+              if (parsedFeedback.feedback && typeof parsedFeedback.feedback === 'object') {
+                return {
+                  reviewer: entry.userName || 'AI Recruiter',
+                  candidateName: entry.userName || fallbackUser?.name || 'Unknown Candidate',
+                  candidateEmail: entry.userEmail || fallbackUser?.email || 'No email provided',
+                  feedbackDate: entry.created_at,
+                  sessionNumber: index + 1, // Sequential number for THIS interview only
+                  ...parsedFeedback.feedback
+                };
+              }
+              // If feedback is directly the feedback object
+              else if (parsedFeedback.rating && parsedFeedback.summary) {
+                return {
+                  reviewer: entry.userName || 'AI Recruiter',
+                  candidateName: entry.userName || fallbackUser?.name || 'Unknown Candidate',
+                  candidateEmail: entry.userEmail || fallbackUser?.email || 'No email provided',
+                  feedbackDate: entry.created_at,
+                  sessionNumber: index + 1, // Sequential number for THIS interview only
+                  ...parsedFeedback
+                };
               }
             }
-          } catch (error) {
-            console.error('Error parsing mock feedback:', error);
+            return null;
+          }).filter(Boolean);
+
+          console.log('Parsed feedback:', parsed);
+          if (mounted) {
+            setFeedbackList(parsed);
           }
+        } else if (mounted) {
+          setFeedbackList([]);
         }
-        if (mounted) setLoading(false);
-        return;
-      }
-
-      // Get interview details from the Interviews table
-      const { data: interviewData, error: interviewError } = await supabase
-        .from('Interviews')
-        .select('created_at, jobPosition, candidate_name, candidate_email, session_number')
-        .eq('interview_id', interview_id)
-        .single();
-
-      if (interviewError && interviewError.code !== 'PGRST116') {
-        console.error("Error fetching interview details:", interviewError);
-      }
-
-      if (interviewData && mounted) {
-        setInterviewDetails({
-          candidateName: interviewData.candidate_name || user?.name || 'Unknown Candidate',
-          candidateEmail: interviewData.candidate_email || user?.email || 'No email provided',
-          interviewDate: interviewData.created_at,
-          jobPosition: interviewData.jobPosition,
-          sessionNumber: interviewData.session_number || 1
-        });
-      }
-
-      const { data, error } = await supabase
-        .from('interview-feedback')
-        .select('userName, userEmail, feedback, created_at')
-        .eq('interview_id', interview_id);
-
-      if (!mounted) return;
-
-      if (error) {
-        console.error("Error fetching feedback from Supabase:", error);
-        setLoading(false);
-        return;
-      }
-
-      if (data && data.length > 0) {
-        console.log('Raw feedback data from DB:', data);
-
-        // Sort all feedback by created_at date (oldest first) to get the sequence
-        // This will be specific to THIS interview_id only
-        const sortedData = data.sort((a, b) => 
-          new Date(a.created_at) - new Date(b.created_at)
-        );
-
-        const parsed = sortedData.map((entry, index) => {
-          let parsedFeedback = entry.feedback;
-
-          // Handle different feedback data structures
-          if (parsedFeedback) {
-            // If feedback has a nested 'feedback' property (from AI response)
-            if (parsedFeedback.feedback && typeof parsedFeedback.feedback === 'object') {
-              return {
-                reviewer: entry.userName || 'AI Recruiter',
-                candidateName: entry.userName || user?.name || 'Unknown Candidate',
-                candidateEmail: entry.userEmail || user?.email || 'No email provided',
-                feedbackDate: entry.created_at,
-                sessionNumber: index + 1, // Sequential number for THIS interview only
-                ...parsedFeedback.feedback
-              };
-            }
-            // If feedback is directly the feedback object
-            else if (parsedFeedback.rating && parsedFeedback.summary) {
-              return {
-                reviewer: entry.userName || 'AI Recruiter',
-                candidateName: entry.userName || user?.name || 'Unknown Candidate',
-                candidateEmail: entry.userEmail || user?.email || 'No email provided',
-                feedbackDate: entry.created_at,
-                sessionNumber: index + 1, // Sequential number for THIS interview only
-                ...parsedFeedback
-              };
-            }
-          }
-          return null;
-        }).filter(Boolean);
-
-        console.log('Parsed feedback:', parsed);
+      } catch (error) {
+        console.error('Unhandled error while fetching feedback:', error);
+      } finally {
         if (mounted) {
-          setFeedbackList(parsed);
+          setLoading(false);
         }
-      }
-
-      if (mounted) {
-        setLoading(false);
       }
     };
 
-    if (interview_id) {
-        getFeedback();
-    }
+    getFeedback();
 
     return () => {
       mounted = false;
     };
-  }, [interview_id, user]);
+  }, [interview_id]);
 
   if (loading) {
     return (
