@@ -1,16 +1,7 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "../app/provider"; // adjust this path if needed
 import { Toaster } from "sonner";
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import AmbientScene from "@/components/AmbientScene";
 
 export const metadata = {
   title: "VoiceMentorAI",
@@ -98,10 +89,11 @@ export default function RootLayout({ children }) {
           `
         }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased full-viewport bg-white`}>
+      <body className="antialiased full-viewport bg-white">
         <Provider>
-          <div className="full-viewport bg-white">
-            <div className="pb-0 md:pb-0">
+          <div className="app-root full-viewport bg-white">
+            <AmbientScene />
+            <div id="app-content" className="app-content pb-0 md:pb-0">
               {children}
             </div>
           </div>
