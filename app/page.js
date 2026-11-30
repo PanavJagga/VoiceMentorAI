@@ -19,6 +19,7 @@ import { useUser } from './provider';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from 'sonner';
 import Footer from '@/components/Footer';
+import HeroWaveform from '@/components/HeroWaveform';
 
 export default function VoiceMentorAI() {
   const router = useRouter();
@@ -250,25 +251,25 @@ export default function VoiceMentorAI() {
       `}</style>
 
       {/* Hero Section */}
-      <section id="hero" className="relative w-full overflow-hidden bg-white">
-        <div className="container relative z-10 flex flex-col items-center justify-center gap-6 sm:gap-8 md:gap-10 pt-16 sm:pt-20 md:pt-24 pb-12 sm:pb-16 md:pb-20 px-4 text-center min-h-[80vh] sm:min-h-[85vh]">
-          {/* Pulsating mic icon */}
-          <div className="relative flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-[#8b5cf6]/10 animate-pulse-glow">
-            <Mic className="z-10 h-8 w-8 md:h-10 md:w-10 text-[#8b5cf6]" />
+      <section id="hero" className="hero-section relative w-full overflow-hidden bg-white">
+        <HeroWaveform />
+        <div className="hero-content container relative z-10 grid min-h-[80vh] grid-cols-1 items-center gap-10 px-4 pb-14 pt-24 sm:min-h-[85vh] sm:px-6 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:pt-28">
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Interview practice, tuned to you
           </div>
-
-          <h1 className="max-w-5xl text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tighter text-gray-900 leading-tight">
+          <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] tracking-[-0.055em] text-gray-950 sm:text-5xl md:text-6xl">
             Master Your Interviews with AI-Powered Voice Training
           </h1>
-          <p className="max-w-3xl text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed px-4">
+          <p className="mt-6 max-w-xl text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
             Get real-time feedback, practice with tailored questions, and land your dream job.
             Perfect for students, job seekers, and HR professionals.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
+          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row lg:justify-start">
             <Button
               size="lg"
               onClick={handleDashboardNavigation}
-              className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white w-full sm:w-auto max-w-xs"
+              className="h-12 w-full bg-[#7651e8] px-6 text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#6842d8] sm:w-auto"
             >
               <span className="hidden sm:inline">Start Interview Now</span>
               <span className="sm:hidden">Start Interview</span>
@@ -278,10 +279,21 @@ export default function VoiceMentorAI() {
               size="lg"
               variant="outline"
               onClick={handleDashboardNavigation}
-              className="w-full sm:w-auto max-w-xs"
+              className="h-12 w-full border-gray-300 px-6 transition-all duration-300 hover:-translate-y-0.5 sm:w-auto"
             >
               Try for Free
             </Button>
+          </div>
+          <div className="mt-5 flex items-center gap-2 text-xs font-medium text-gray-500">
+            <span className="flex -space-x-2"><span className="h-6 w-6 rounded-full border-2 border-white bg-violet-200" /><span className="h-6 w-6 rounded-full border-2 border-white bg-blue-200" /><span className="h-6 w-6 rounded-full border-2 border-white bg-amber-200" /></span>
+            Build confidence, one answer at a time
+          </div>
+          </div>
+          <div className="hero-preview mx-auto w-full max-w-md lg:max-w-none">
+            <div className="preview-topline"><span className="preview-dot" /> LIVE PRACTICE <span className="ml-auto text-gray-400">00:42</span></div>
+            <div className="preview-question"><span className="preview-label">QUESTION 01</span><p>Tell me about a challenge you solved.</p></div>
+            <div className="preview-wave" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <span key={i} style={{ '--bar': `${12 + Math.abs(Math.sin(i * 0.7) * 38)}px`, '--delay': `${i * 22}ms` }} />)}</div>
+            <div className="preview-bottom"><span className="preview-mic"><Mic className="h-4 w-4" /></span><span><strong>Listening</strong><small>Your response is being analyzed</small></span><span className="preview-levels"><i /><i /><i /><i /><i /></span></div>
           </div>
         </div>
       </section>
