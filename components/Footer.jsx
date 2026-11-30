@@ -13,7 +13,7 @@ function Footer() {
     <>
       {/* Desktop Footer */}
       <footer className="hidden md:block bg-white border-t border-gray-200 py-12">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-8">
 
         {/* Desktop Grid */}
         <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-16">

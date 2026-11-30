@@ -278,7 +278,7 @@ export default function VoiceMentorAI() {
       {/* Hero Section */}
       <section id="hero" className="hero-section relative w-full overflow-hidden bg-white">
         <HeroWaveform />
-        <div className="hero-content container relative z-10 grid min-h-[80vh] grid-cols-1 items-center gap-10 px-4 pb-14 pt-24 sm:min-h-[85vh] sm:px-6 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:pt-28">
+        <div className="hero-content container relative z-10 grid min-h-[72vh] max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-24 sm:min-h-[76vh] sm:px-6 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:pt-28">
           <div className="hero-copy mx-auto flex max-w-2xl flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Interview practice, tuned to you
@@ -328,7 +328,7 @@ export default function VoiceMentorAI() {
         id="features"
         ref={featuresRef}
         data-reveal
-        className="landing-reveal w-full bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
+        className="landing-reveal w-full bg-gray-50 px-4 md:px-8 py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-6xl mx-auto">
@@ -427,7 +427,7 @@ export default function VoiceMentorAI() {
         id="pricing"
         ref={pricingRef}
         data-reveal
-        className="landing-reveal w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
+        className="landing-reveal w-full bg-white px-4 md:px-8 py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-6xl mx-auto">
@@ -560,10 +560,10 @@ export default function VoiceMentorAI() {
         id="testimonials"
         ref={testimonialsRef}
         data-reveal
-        className="landing-reveal bg-gray-50 py-16 md:py-24"
+        className="landing-reveal bg-gray-50 py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
-        <div className="container mx-auto px-4 md:px-8">
+        <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-gray-900">
               Trusted by Ambitious Professionals
@@ -577,7 +577,7 @@ export default function VoiceMentorAI() {
               align: "start",
               loop: true,
             }}
-            className="mx-auto w-full max-w-4xl"
+            className="mx-auto w-full max-w-6xl"
           >
             <CarouselContent className="landing-stagger">
               {testimonials.map((testimonial, index) => (
@@ -626,10 +626,10 @@ export default function VoiceMentorAI() {
         id="faq"
         ref={faqRef}
         data-reveal
-        className="landing-reveal w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
+        className="landing-reveal w-full bg-white px-4 md:px-8 py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
-        <div className="w-full max-w-4xl mx-auto">
+        <div className="w-full max-w-6xl mx-auto">
           <h2
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-12 md:mb-16 text-gray-900 px-4"
             style={{ letterSpacing: '-0.03em' }}

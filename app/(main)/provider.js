@@ -99,7 +99,7 @@ function DashBoardProviderContent({ children }) {
     <div className="full-viewport w-full bg-gradient-to-br from-purple-50 via-white to-blue-50">
       {/* Top Header with VoiceMentorAI Title */}
       <div className="w-full bg-white/90 backdrop-blur-sm border-b border-gray-200 shadow-sm sticky top-0 z-50">
-        <div className="w-full px-4 py-3 flex items-center justify-between">
+        <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between px-4 py-3 sm:px-6 md:px-8">
           <Link href="/" className="inline-block">
             <span className="text-2xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity duration-200" style={{ color: '#8b5cf6' }}>
               VoiceMentorAI
@@ -120,7 +120,7 @@ function DashBoardProviderContent({ children }) {
       </div>
 
       {shouldShowWelcome && (
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6 sm:py-6 md:px-8 md:py-8">
           <WelcomeContainer/>
         </div>
       )}

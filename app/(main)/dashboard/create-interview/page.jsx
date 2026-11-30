@@ -70,8 +70,8 @@ function CreateInterviewContent() {
   
   return (
     <div className="create-interview-shell min-h-screen w-full bg-purple-50">
-      <div className="min-h-full w-full p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-7xl mx-auto">
+      <div className="mx-auto min-h-full w-full max-w-[1400px] px-4 py-4 sm:px-6 sm:py-6 md:px-8 lg:py-8">
+        <div className="w-full">
           {/* Progress - Only show for steps 1 and 2 */}
           {step !== 3 && (
             <>
