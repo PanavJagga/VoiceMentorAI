@@ -15,12 +15,12 @@ function CreateOptions() {
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
+    <div className="dashboard-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
       {/* Create New Interview Card */}
       {canCreateInterview ? (
         <Link
           href={'/dashboard/create-interview'}
-          className="group bg-white hover:bg-gradient-to-br hover:from-purple-50 hover:to-blue-50 border border-gray-200 hover:border-purple-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105"
+          className="dashboard-card group bg-white hover:bg-gradient-to-br hover:from-purple-50 hover:to-blue-50 border border-gray-200 hover:border-purple-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg"
         >
           <div className="flex items-center justify-center w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-lg sm:rounded-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-300">
             <Video className="h-6 sm:h-7 w-6 sm:w-7 text-white" />
@@ -37,7 +37,7 @@ function CreateOptions() {
       ) : (
         <div
           onClick={handleCreateInterviewClick}
-          className="group bg-white border border-gray-200 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 relative opacity-75"
+          className="dashboard-card group bg-white border border-gray-200 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 relative opacity-75"
         >
           <div className="flex items-center justify-center w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-gray-400 to-gray-500 rounded-lg sm:rounded-xl mb-3 sm:mb-4">
             <Lock className="h-6 sm:h-7 w-6 sm:w-7 text-white" />
@@ -62,7 +62,7 @@ function CreateOptions() {
       )}
 
       {/* Quick Practice Card */}
-      <div className="group bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:to-purple-50 border border-gray-200 hover:border-blue-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105">
+      <div className="dashboard-card group bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:to-purple-50 border border-gray-200 hover:border-blue-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg">
         <div className="flex items-center justify-center w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg sm:rounded-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-300">
           <Mic className="h-6 sm:h-7 w-6 sm:w-7 text-white" />
         </div>
@@ -77,7 +77,7 @@ function CreateOptions() {
       </div>
 
       {/* Analytics Card */}
-      <div className="group bg-white hover:bg-gradient-to-br hover:from-green-50 hover:to-blue-50 border border-gray-200 hover:border-green-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105">
+      <div className="dashboard-card group bg-white hover:bg-gradient-to-br hover:from-green-50 hover:to-blue-50 border border-gray-200 hover:border-green-300 rounded-lg sm:rounded-xl p-4 sm:p-6 cursor-pointer transition-all duration-300 hover:shadow-lg">
         <div className="flex items-center justify-center w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-green-500 to-blue-600 rounded-lg sm:rounded-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-300">
           <div className="text-white text-lg sm:text-xl font-bold">📊</div>
         </div>

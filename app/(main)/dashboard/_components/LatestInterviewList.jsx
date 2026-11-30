@@ -18,7 +18,7 @@ function LatestInterviewList() {
       <h2 className='text-2xl font-semibold text-gray-900 mb-6'>Your Interview History</h2>
 
       {interviewList?.length === 0 && (
-        <div className='flex flex-col items-center justify-center mx-auto mt-12 mb-8 p-12 bg-white rounded-2xl shadow-lg border border-gray-100' style={{ maxWidth: 500, minHeight: 320 }}>
+        <div className='dashboard-card flex flex-col items-center justify-center mx-auto mt-12 mb-8 p-12 bg-white rounded-2xl shadow-lg border border-gray-100' style={{ maxWidth: 500, minHeight: 320 }}>
           <div className="flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-600 rounded-2xl mb-6">
             <Camera className='h-10 w-10 text-white' />
           </div>

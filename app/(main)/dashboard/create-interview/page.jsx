@@ -69,17 +69,17 @@ function CreateInterviewContent() {
   }
   
   return (
-    <div className="min-h-screen w-full bg-purple-50">
+    <div className="create-interview-shell min-h-screen w-full bg-purple-50">
       <div className="min-h-full w-full p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-7xl mx-auto">
           {/* Progress - Only show for steps 1 and 2 */}
           {step !== 3 && (
             <>
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 lg:p-8 shadow-xl border border-gray-200 mb-6 lg:mb-8">
+            <div className="create-header-motion bg-white/90 backdrop-blur-sm rounded-2xl p-6 lg:p-8 shadow-xl border border-gray-200 mb-6 lg:mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
                 <div
                   onClick={handleBackNavigation}
-                  className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300 shadow-lg"
+                  className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 shadow-lg"
                 >
                   <ArrowLeft className="h-6 w-6 text-white" />
                 </div>
@@ -113,7 +113,7 @@ function CreateInterviewContent() {
           )}
 
           {/* Content Section */}
-          <div className="transition-all duration-500 ease-in-out">
+          <div key={step} className="create-content transition-all duration-500 ease-in-out">
             {step === 1 ? (
               <FormContainer
                 onHandleInputChange={onHandleInputChange}

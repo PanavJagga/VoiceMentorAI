@@ -53,6 +53,31 @@ export default function VoiceMentorAI() {
     setAuthLoading(false);
   }, [user, router]);
 
+  useEffect(() => {
+    const revealItems = document.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      revealItems.forEach((item) => item.classList.add('is-visible'));
+      return undefined;
+    }
+
+    document.documentElement.classList.add('landing-motion-ready');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -48px 0px' });
+
+    revealItems.forEach((item) => observer.observe(item));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove('landing-motion-ready');
+    };
+  }, []);
+
 
 
   const handleScrollToFeatures = (e) => {
@@ -254,12 +279,12 @@ export default function VoiceMentorAI() {
       <section id="hero" className="hero-section relative w-full overflow-hidden bg-white">
         <HeroWaveform />
         <div className="hero-content container relative z-10 grid min-h-[80vh] grid-cols-1 items-center gap-10 px-4 pb-14 pt-24 sm:min-h-[85vh] sm:px-6 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:pt-28">
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
+          <div className="hero-copy mx-auto flex max-w-2xl flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Interview practice, tuned to you
           </div>
           <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] tracking-[-0.055em] text-gray-950 sm:text-5xl md:text-6xl">
-            Master Your Interviews with AI-Powered Voice Training
+            Master Your Interviews with <span className="hero-title-accent">AI-Powered Voice Training</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
             Get real-time feedback, practice with tailored questions, and land your dream job.
@@ -269,11 +294,11 @@ export default function VoiceMentorAI() {
             <Button
               size="lg"
               onClick={handleDashboardNavigation}
-              className="h-12 w-full bg-[#7651e8] px-6 text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#6842d8] sm:w-auto"
+              className="group h-12 w-full bg-[#7651e8] px-6 text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#6842d8] sm:w-auto"
             >
               <span className="hidden sm:inline">Start Interview Now</span>
               <span className="sm:hidden">Start Interview</span>
-              <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 md:h-5 md:w-5" />
             </Button>
             <Button
               size="lg"
@@ -302,7 +327,8 @@ export default function VoiceMentorAI() {
       <section
         id="features"
         ref={featuresRef}
-        className="w-full bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
+        data-reveal
+        className="landing-reveal w-full bg-gray-50 px-4 md:px-8 py-12 sm:py-16 md:py-20"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-6xl mx-auto">
@@ -315,7 +341,7 @@ export default function VoiceMentorAI() {
           <p className="text-center text-base sm:text-lg text-gray-600 mb-8 sm:mb-12 md:mb-16 max-w-2xl mx-auto px-4">
             Explore the powerful features that make VoiceMentorAI the ultimate interview coach.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 px-4">
+          <div className="landing-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 px-4">
             <div className="flex flex-col items-start p-6 rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
               <div className="w-12 h-12 bg-[#8b5cf6] rounded-lg flex items-center justify-center mb-4">
                 <Mic className="w-6 h-6 text-white" />
@@ -400,7 +426,8 @@ export default function VoiceMentorAI() {
       <section
         id="pricing"
         ref={pricingRef}
-        className="w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
+        data-reveal
+        className="landing-reveal w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-6xl mx-auto">
@@ -413,7 +440,7 @@ export default function VoiceMentorAI() {
           <p className="text-center text-base sm:text-lg text-gray-600 mb-12 md:mb-16 max-w-2xl mx-auto px-4">
             Start for free or unlock powerful features with our premium plan.
           </p>
-          <div className="flex flex-col md:flex-row gap-6 md:gap-8 justify-center items-stretch max-w-4xl mx-auto px-4">
+          <div className="landing-stagger flex flex-col md:flex-row gap-6 md:gap-8 justify-center items-stretch max-w-4xl mx-auto px-4">
             {/* Free Plan */}
             <div className="flex-1 bg-white rounded-2xl border border-gray-200 p-8 flex flex-col">
               <h2 className="font-bold text-2xl mb-2 text-gray-900">Free</h2>
@@ -532,7 +559,8 @@ export default function VoiceMentorAI() {
       <section
         id="testimonials"
         ref={testimonialsRef}
-        className="bg-gray-50 py-16 md:py-24"
+        data-reveal
+        className="landing-reveal bg-gray-50 py-16 md:py-24"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="container mx-auto px-4 md:px-8">
@@ -551,7 +579,7 @@ export default function VoiceMentorAI() {
             }}
             className="mx-auto w-full max-w-4xl"
           >
-            <CarouselContent>
+            <CarouselContent className="landing-stagger">
               {testimonials.map((testimonial, index) => (
                 <CarouselItem key={index} className="md:basis-1/2">
                   <div className="p-1">
@@ -597,7 +625,8 @@ export default function VoiceMentorAI() {
       <section
         id="faq"
         ref={faqRef}
-        className="w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
+        data-reveal
+        className="landing-reveal w-full min-h-[60vh] flex flex-col justify-center bg-white px-4 md:px-8 py-16 md:py-24"
         style={{ fontFamily: 'var(--font-geist-sans)' }}
       >
         <div className="w-full max-w-4xl mx-auto">
@@ -607,7 +636,7 @@ export default function VoiceMentorAI() {
           >
             Frequently Asked Questions
           </h2>
-          <div className="space-y-4">
+          <div className="landing-stagger space-y-4">
             {/* FAQ Item 1 */}
             <div className="border border-gray-200 rounded-lg overflow-hidden">
               <button
